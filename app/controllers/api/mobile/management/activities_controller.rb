@@ -8,10 +8,13 @@ module API
         before_action :ensure_activity_access!, only: %i[show mode publication_readiness publish]
 
         def upcoming
-          @activity = accessible_activities.order(:date, :id).first
-          return head :no_content unless @activity
-
-          render_activity
+          @activities = accessible_activities.includes(:event).order(:date, :id).to_a
+          @roles_by_activity_id = Volunteer
+            .where(athlete: current_user.athlete, activity_id: @activities)
+            .select(:activity_id, :role)
+            .to_h do |volunteer|
+              [volunteer.activity_id, volunteer.role]
+            end
         end
 
         def show

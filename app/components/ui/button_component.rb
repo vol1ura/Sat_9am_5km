@@ -9,6 +9,7 @@ module Ui
       ghost: 'bg-transparent text-ink hover:bg-accent-subtle',
       brand: 'bg-brand-fill text-brand-fg hover:opacity-90',
       danger: 'bg-danger text-danger-fg hover:opacity-90',
+      danger_outline: 'border border-danger bg-transparent text-danger hover:bg-danger-subtle',
     }.freeze
 
     SIZES = {

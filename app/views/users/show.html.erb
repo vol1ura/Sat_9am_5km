@@ -143,11 +143,11 @@
     <% end %>
 
     <%= render Ui::CardComponent.new(class: 'border-danger/25 bg-danger-subtle/30') do %>
-      <h2 class="mb-2 font-display text-base font-semibold text-danger"><%= t '.delete_account.title' %></h2>
-      <p class="mb-4 text-sm leading-relaxed text-ink-muted"><%= t '.delete_account.lead' %></p>
+      <h2 class="font-display text-xl font-semibold text-ink"><%= t '.delete_account.title' %></h2>
+      <p class="mt-2 mb-4 text-sm leading-relaxed text-ink-muted"><%= t '.delete_account.lead' %></p>
       <div class="flex flex-col sm:flex-row sm:justify-start">
         <%= render Ui::ButtonComponent.new(
-            variant: :danger,
+            variant: :danger_outline,
             type: 'button',
             label: t('.delete_account.button'),
             data: { controller: 'dialog', dialog_id_value: 'deleteAccountModal', action: 'click->dialog#open' },
