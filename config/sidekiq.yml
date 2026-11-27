@@ -90,8 +90,8 @@
       class: EmptyClubsCleanupJob
       queue: low
       description: Remove old clubs with no athletes and missing or short description
-    cleanup_unconfirmed_users:
+    unconfirmed_users_cleanup:
       cron: "15 * * * *"
-      class: CleanupUnconfirmedUsersJob
+      class: UnconfirmedUsersCleanupJob
       queue: low
       description: Remove users who did not confirm email within 1 hour

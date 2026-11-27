@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-RSpec.describe CleanupUnconfirmedUsersJob do
+RSpec.describe UnconfirmedUsersCleanupJob do
   it 'enqueues on low queue' do
     expect { described_class.perform_later }.to have_enqueued_job.on_queue('low')
   end

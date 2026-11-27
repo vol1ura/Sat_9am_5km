@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class CleanupUnconfirmedUsersJob < ApplicationJob
+class UnconfirmedUsersCleanupJob < ApplicationJob
   queue_as :low
 
   def perform
