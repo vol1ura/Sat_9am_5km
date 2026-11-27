@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'sidekiq/web'
 require 'sidekiq-scheduler/web'
 
@@ -77,7 +79,7 @@ Rails.application.routes.draw do
 
   resource :user, only: %i[show edit update destroy]
   scope path: :user, module: :users do
-    resource :mobile_access, only: %i[create destroy], controller: :mobile_access
+    resource :mobile_access, only: :destroy, controller: :mobile_access
     resources :mobile_sessions, only: :destroy
   end
   resource :cookie_consent, only: :create
@@ -96,9 +98,9 @@ Rails.application.routes.draw do
       },
       path_names: {
         sign_in: 'login',
-        sign_out: 'logout'
+        sign_out: 'logout',
       },
-      sign_out_via: %i[delete get]
+      sign_out_via: %i[delete get],
     },
   )
 
@@ -120,7 +122,7 @@ Rails.application.routes.draw do
     end
     namespace :mobile do
       get 'athletes/search', to: '/athletes#index'
-      post 'auth/identify', to: 'sessions#identify'
+      post 'auth/otp', to: 'sessions#otp'
       post 'auth/session', to: 'sessions#create'
       delete 'auth/session', to: 'sessions#destroy'
       get 'me', to: 'profiles#show'

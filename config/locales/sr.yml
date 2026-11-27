@@ -1302,16 +1302,14 @@ sr:
   users:
     mobile_access:
       title: Aplikacija Volonter S95
-      description: Kreirajte kod za povezivanje mobilne aplikacije. Pristup uređaja možete opozvati u bilo kom trenutku.
-      code_label: Kod potvrde
-      expires_in: Važi 5 minuta i koristi se jednom
-      generate: Kreiraj novi kod
-      generated: Kod potvrde je kreiran
+      description: Aktivne sesije mobilne aplikacije možete opozvati u bilo kom trenutku.
       devices: Aktivni uređaji
       unknown_device: Nepoznat uređaj
       revoke: Opozovi
+      confirm_revoke: Opozvati pristup uređaju „%{device}“?
       revoked: Pristup uređaja je opozvan
       revoke_all: Opozovi sve uređaje
+      confirm_revoke_all: Opozvati pristup svim uređajima?
       revoked_all: Pristup svih uređaja je opozvan
     show:
       title: Podešavanja
@@ -1489,3 +1487,10 @@ sr:
       team: tim S95
   cup:
     missing_athlete: Profil sportiste nije pronađen
+  mobile_login_mailer:
+    login_code:
+      subject: Kod za prijavu u aplikaciju Volonter S95
+      greeting: "Zdravo, %{name}!"
+      instructions: "Unesite ovaj kod u aplikaciju:"
+      expires: "Kod važi %{minutes} minuta."
+      ignore: Ako niste zatražili kod, zanemarite ovu poruku.

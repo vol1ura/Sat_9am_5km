@@ -1240,16 +1240,14 @@ en:
   users:
     mobile_access:
       title: S95 Volunteer App
-      description: Create a code to link the mobile app. Device sessions can be revoked here at any time.
-      code_label: Confirmation code
-      expires_in: Valid for 5 minutes and one use
-      generate: Create a new code
-      generated: Confirmation code created
+      description: Active mobile app sessions can be revoked here at any time.
       devices: Active devices
       unknown_device: Unknown device
       revoke: Revoke
+      confirm_revoke: Revoke access for “%{device}”?
       revoked: Device access revoked
       revoke_all: Revoke all devices
+      confirm_revoke_all: Revoke access for all devices?
       revoked_all: Access revoked for all devices
     show:
       title: Settings
@@ -1446,3 +1444,10 @@ en:
       team: S95 team
   cup:
     missing_athlete: Athlete profile was not found
+  mobile_login_mailer:
+    login_code:
+      subject: Your S95 Volunteer App login code
+      greeting: "Hello, %{name}!"
+      instructions: "Enter this code in the app:"
+      expires: "The code is valid for %{minutes} minutes."
+      ignore: If you did not request this code, please ignore this email.

@@ -2,7 +2,7 @@
 
 require 'bcrypt'
 
-class MobilePairingCode < ApplicationRecord
+class MobileLoginCode < ApplicationRecord
   TTL = 5.minutes
   MAX_FAILED_ATTEMPTS = 5
 
@@ -13,19 +13,20 @@ class MobilePairingCode < ApplicationRecord
   scope :active, -> { where(consumed_at: nil, expires_at: Time.current..) }
 
   class << self
-    def generate_for!(user)
-      raw_code = format('%06d', SecureRandom.random_number(1_000_000))
+    def request_for!(user)
+      user.with_lock do
+        current = user.mobile_login_codes.active.order(created_at: :desc).first
+        return if current&.created_at&.after?(TTL.ago)
 
-      transaction do
-        user.mobile_pairing_codes.active.update_all(consumed_at: Time.current)
+        current&.update!(consumed_at: Time.current)
+        raw_code = format('%06d', SecureRandom.random_number(1_000_000))
         create!(
           user: user,
           code_digest: BCrypt::Password.create(raw_code),
           expires_at: TTL.from_now,
         )
+        raw_code
       end
-
-      raw_code
     end
   end
 

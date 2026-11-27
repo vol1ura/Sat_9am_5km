@@ -92,25 +92,6 @@
       <h2 class="font-display text-xl font-semibold text-ink"><%= t 'users.mobile_access.title' %></h2>
       <p class="mt-2 text-sm leading-relaxed text-ink-muted"><%= t 'users.mobile_access.description' %></p>
 
-      <% if @mobile_pairing_code %>
-        <div class="mt-4 rounded-lg border border-brand/30 bg-brand-subtle p-4 text-center">
-          <p class="text-sm text-ink-muted"><%= t 'users.mobile_access.code_label' %></p>
-          <p class="mt-1 font-mono text-3xl font-bold tracking-[0.3em] text-ink"><%= @mobile_pairing_code %></p>
-          <p class="mt-2 text-xs text-ink-muted"><%= t 'users.mobile_access.expires_in' %></p>
-        </div>
-      <% end %>
-
-      <div class="mt-4">
-        <%=
-          button_to(
-            t('users.mobile_access.generate'),
-            mobile_access_path,
-            method: :post,
-            class: 'inline-flex items-center rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white',
-          )
-        %>
-      </div>
-
       <% if @mobile_sessions.any? %>
         <h3 class="mt-6 text-sm font-semibold text-ink"><%= t 'users.mobile_access.devices' %></h3>
         <div class="mt-2 divide-y divide-line rounded-lg border border-line">
@@ -126,6 +107,14 @@
                   mobile_session_path(session),
                   method: :delete,
                   class: 'text-sm font-medium text-danger',
+                  form: {
+                    data: {
+                      turbo_confirm: t(
+                        'users.mobile_access.confirm_revoke',
+                        device: session.device_name.presence || t('users.mobile_access.unknown_device'),
+                      ),
+                    },
+                  },
                 )
               %>
             </div>
@@ -137,6 +126,7 @@
             mobile_access_path,
             method: :delete,
             class: 'mt-3 text-sm font-medium text-danger',
+            form: { data: { turbo_confirm: t('users.mobile_access.confirm_revoke_all') } },
           )
         %>
       <% end %>

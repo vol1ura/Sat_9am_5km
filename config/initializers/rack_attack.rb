@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class Rack::Attack
   WHITELIST_IPS = ENV['RACK_ATTACK_WHITELIST_IPS'].to_s.split(',').freeze
 
@@ -10,13 +12,12 @@ class Rack::Attack
     [8, 4],
     [16, 15],
     [32, 60],
-    [64, 180]
+    [64, 180],
   ].each do |limit, period|
     throttle("req/ip-#{limit}", limit: limit, period: period.seconds) do |req|
       next if req.path.include?('/statistics/')
 
-      req.ip if req.path.start_with?('/activities') || req.path.start_with?('/athletes/') ||
-        req.path.start_with?('/user') || req.path == '/pages/submit_feedback'
+      req.ip if req.path.start_with?('/activities', '/athletes/', '/user') || req.path == '/pages/submit_feedback'
     end
   end
 
@@ -32,8 +33,12 @@ class Rack::Attack
     req.ip if req.path.start_with?('/email_sessions') && req.post?
   end
 
-  throttle('mobile_auth/ip', limit: 10, period: 5.minutes) do |req|
-    req.ip if req.path.start_with?('/api/mobile/auth/') && req.post?
+  throttle('mobile_otp_request/ip', limit: 10, period: 5.minutes) do |req|
+    req.ip if req.path == '/api/mobile/auth/otp' && req.post?
+  end
+
+  throttle('mobile_otp_verify/ip', limit: 15, period: 5.minutes) do |req|
+    req.ip if req.path == '/api/mobile/auth/session' && req.post?
   end
 
   blocklist('scrapers') do |req|
