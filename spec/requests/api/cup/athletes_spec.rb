@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require 'rails_helper'
-
 RSpec.describe '/api/cup/athletes' do
   let(:api_key) { 'cup-test-key' }
   let(:headers) { { 'Authorization' => "Bearer #{api_key}" } }

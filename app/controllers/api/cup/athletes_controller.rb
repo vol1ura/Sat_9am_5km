@@ -22,13 +22,9 @@ module API
         counts = Hash.new { |by_athlete, athlete_id| by_athlete[athlete_id] = {} }
         grouped = Volunteer.published.where(athlete_id: athlete_ids).group(:athlete_id, :role).count
         grouped.each do |(athlete_id, role), count|
-          counts[athlete_id][role_name(role)] = count
+          counts[athlete_id][role] = count
         end
         counts
-      end
-
-      def role_name(role)
-        role.is_a?(Integer) ? Volunteer.roles.key(role) : role.to_s
       end
     end
   end

@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require 'rails_helper'
-
 RSpec.describe 'GET /cup/authorize' do
   let(:sso_secret) { 's' * 32 }
   let(:state) { 'a' * 32 }
