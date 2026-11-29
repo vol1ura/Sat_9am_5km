@@ -920,6 +920,8 @@ sr:
     additional-events:
       title_html: 'Dodatni događaji 1.&nbsp;januar&nbsp;%{year}'
       description: Obično trke organizujemo samo subotom, ali 1. januara pravimo izuzetak i održavamo dodatnu trku. Na ovoj stranici možete videti vreme i događaj gde možete trčati 1. januara.
+      schedule_notice: Spisak se može menjati i dopunjavati kako se trke budu dogovarale sa volonterskim timovima.
+      city: Grad
       time: Vreme
   ratings:
     index:

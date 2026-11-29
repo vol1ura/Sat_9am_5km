@@ -780,6 +780,8 @@ en:
     additional-events:
       title_html: Additional Starts January&nbsp;1,&nbsp;%{year}
       description: Usually, we only hold runs on Saturday, but on January 1 we make an exception and hold an additional run. On this page you can see the time and event where you can run on January 1
+      schedule_notice: The list may be updated and expanded as runs are coordinated with volunteer teams.
+      city: City
       time: Time
     index:
       upcoming_events: 'Upcoming Events %{date}'

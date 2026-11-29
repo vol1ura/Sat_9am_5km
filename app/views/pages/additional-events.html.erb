@@ -5,20 +5,24 @@
     title: head_info(:title, t('.title_html', year: 5.weeks.from_now.year)),
   ) %>
 
+  <p class="mb-4"><%= t '.schedule_notice' %></p>
+
   <div class="mx-auto max-w-md">
     <div class="data-table-shell">
       <table class="data-table">
         <thead>
           <tr>
             <th><%= t 'activities.index.event' %></th>
+            <th class="hidden md:table-cell"><%= t '.city' %></th>
             <th class="cell-num"><%= t '.time' %></th>
           </tr>
         </thead>
         <tbody>
           <% additional_events = Rails.configuration.additional_events %>
-          <% @country_events.where(code_name: additional_events.keys).each do |event| %>
+          <% @country_events.where(code_name: additional_events&.keys.to_a).each do |event| %>
             <tr>
               <td><%= link_to event.name, event_path(event.code_name) %></td>
+              <td class="hidden md:table-cell"><%= event.town %></td>
               <td class="cell-num"><%= additional_events[event.code_name.to_sym] %></td>
             </tr>
           <% end %>
