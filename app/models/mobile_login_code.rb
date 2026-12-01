@@ -13,7 +13,7 @@ class MobileLoginCode < ApplicationRecord
   scope :active, -> { where(consumed_at: nil, expires_at: Time.current..) }
 
   class << self
-    def request_for!(user)
+    def request_for(user)
       user.with_lock do
         current = user.mobile_login_codes.active.order(created_at: :desc).first
         return if current&.created_at&.after?(TTL.ago)

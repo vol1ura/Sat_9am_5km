@@ -19,7 +19,7 @@ RSpec.describe '/api/mobile/auth' do
   def delivered_code = ActionMailer::Base.deliveries.last.body.encoded.match(/\b\d{6}\b/)[0]
 
   def issue_token
-    exchange_code(MobileLoginCode.request_for!(athlete.user))
+    exchange_code(MobileLoginCode.request_for(athlete.user))
     response.parsed_body.fetch('token')
   end
 
@@ -76,7 +76,7 @@ RSpec.describe '/api/mobile/auth' do
     end
 
     it 'rejects an invalid code and records the failed attempt' do
-      MobileLoginCode.request_for!(athlete.user)
+      MobileLoginCode.request_for(athlete.user)
       login_code = athlete.user.mobile_login_codes.last
 
       exchange_code('000000')
@@ -86,7 +86,7 @@ RSpec.describe '/api/mobile/auth' do
     end
 
     it 'rejects an expired code' do
-      code = MobileLoginCode.request_for!(athlete.user)
+      code = MobileLoginCode.request_for(athlete.user)
       travel MobileLoginCode::TTL + 1.second
 
       exchange_code(code)
@@ -95,7 +95,7 @@ RSpec.describe '/api/mobile/auth' do
     end
 
     it 'rejects a replayed code' do
-      code = MobileLoginCode.request_for!(athlete.user)
+      code = MobileLoginCode.request_for(athlete.user)
 
       exchange_code(code)
       expect(response).to have_http_status(:created)
@@ -105,7 +105,7 @@ RSpec.describe '/api/mobile/auth' do
     end
 
     it 'rejects a locked code' do
-      code = MobileLoginCode.request_for!(athlete.user)
+      code = MobileLoginCode.request_for(athlete.user)
       login_code = athlete.user.mobile_login_codes.last
       MobileLoginCode::MAX_FAILED_ATTEMPTS.times { login_code.consume!('wrong') }
 

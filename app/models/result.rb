@@ -32,6 +32,30 @@ class Result < ApplicationRecord
     format time_format, h: hours, m: minutes, s: seconds
   end
 
+  # `position` is the final place after saving. When `current` moves down, results in (old, new] shift up,
+  # so the result lands after the one currently occupying `position`.
+  def self.time_order_violated?(results, position:, total_time:, current: nil)
+    boundary = moving_down?(position, current) ? position + 1 : position
+    other_results = results.reject { |result| result.id == current&.id }
+    time_out_of_order?(total_time, *neighbour_times(other_results, boundary))
+  end
+
+  def self.neighbour_times(results, boundary)
+    before, after = results.select(&:total_time).sort_by(&:position).partition { |result| result.position < boundary }
+    [before.last&.total_time, after.first&.total_time]
+  end
+
+  def self.moving_down?(position, current)
+    current&.persisted? && position > current.position_in_database
+  end
+  private_class_method :neighbour_times, :moving_down?
+
+  def self.time_out_of_order?(total_time, previous_time, next_time)
+    return false unless total_time
+
+    (previous_time.present? && total_time < previous_time) || (next_time.present? && total_time > next_time)
+  end
+
   def time_string = self.class.time_string total_time
 
   def total_time=(time)
@@ -78,6 +102,8 @@ class Result < ApplicationRecord
           res1.update!(key => nil)
           res0.update!(key => value)
         end
+
+        results.last.update!(key => nil) if results.one?
       end
     end
     results

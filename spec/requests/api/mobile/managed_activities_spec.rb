@@ -87,6 +87,42 @@ RSpec.describe '/api/mobile/activities' do
       expect(response.parsed_body['results']).to eq []
     end
 
+    it 'exposes everything except mode switching and the activity token to a results handler' do
+      create(:result, activity:)
+      activity.update!(date: Date.current, token: SecureRandom.uuid)
+      activity.volunteers.find_by(athlete: user.athlete).update!(role: :results_handler)
+
+      get "/api/mobile/activities/#{activity.id}", headers: headers, as: :json
+
+      expect(response.parsed_body['capabilities']).to eq(
+        'manage_results' => true, 'manage_volunteers' => true, 'toggle_mode' => false, 'publish' => true,
+      )
+      expect(response.parsed_body['results'].size).to eq 1
+      expect(response.parsed_body['activity_token']).to be_nil
+    end
+
+    it 'reports result issues and protocol blockers from the loaded protocol' do
+      create(:result, activity: activity, athlete: nil, position: 1, total_time: 20.minutes)
+      fast = create(:result, activity: activity, athlete: nil, position: 2, total_time: 19.minutes)
+
+      get "/api/mobile/activities/#{activity.id}", headers: headers, as: :json
+
+      expect(response.parsed_body['results'].to_h { [it['id'], it['issues']] }).to include(fast.id => ['time_order'])
+      expect(response.parsed_body['publication']).to include(
+        'blockers' => include('incorrect_protocol'),
+        'results_count' => 2,
+        'volunteers_count' => 1,
+      )
+    end
+
+    it 'does not report protocol blockers for a correct protocol' do
+      create(:result, activity: activity, athlete: nil, position: 1, total_time: 20.minutes)
+
+      get "/api/mobile/activities/#{activity.id}", headers: headers, as: :json
+
+      expect(response.parsed_body.dig('publication', 'blockers')).not_to include('incorrect_protocol', 'empty_protocol')
+    end
+
     it 'allows access to an unpublished activity exactly two weeks old' do
       activity.update!(date: 2.weeks.ago.to_date)
 
@@ -118,6 +154,26 @@ RSpec.describe '/api/mobile/activities' do
             params: { automatic: true, revision: 1.day.ago.iso8601(6) },
             headers: headers,
             as: :json
+
+      expect(response).to have_http_status(:conflict)
+    end
+
+    it 'forbids a results handler to change mode' do
+      activity.volunteers.find_by(athlete: user.athlete).update!(role: :results_handler)
+
+      patch "/api/mobile/activities/#{activity.id}/mode", params: { automatic: true }, headers: headers, as: :json
+
+      expect(response).to have_http_status(:forbidden)
+      expect(activity.reload.token).to be_nil
+    end
+  end
+
+  describe 'POST /api/mobile/activities/:id/publish' do
+    it 'rejects a stale revision' do
+      post "/api/mobile/activities/#{activity.id}/publish",
+           params: { revision: 1.day.ago.iso8601(6) },
+           headers: headers,
+           as: :json
 
       expect(response).to have_http_status(:conflict)
     end

@@ -26,6 +26,8 @@ class Volunteer < ApplicationRecord
     food_maker: 21, videographer: 22, designer: 23, event_preparation: 24
   }, suffix: true
 
+  MANAGER_ROLES = %w[director results_handler].freeze
+
   delegate :date, to: :activity, allow_nil: true
   delegate :name, to: :athlete, allow_nil: true
 

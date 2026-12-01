@@ -59,6 +59,22 @@ RSpec.describe Result do
     end
   end
 
+  describe '#shift_attributes!' do
+    let!(:result) { create(:result, position: 1, athlete: create(:athlete), total_time: 20.minutes) }
+
+    it 'clears the time of a single trailing result' do
+      result.shift_attributes!(:total_time)
+
+      expect(result.reload.total_time).to be_nil
+    end
+
+    it 'clears the athlete of a single trailing result' do
+      result.shift_attributes!(:athlete_id)
+
+      expect(result.reload.athlete).to be_nil
+    end
+  end
+
   describe '#correct?' do
     subject { result.correct? }
 

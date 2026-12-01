@@ -4,6 +4,8 @@ module API
   module Mobile
     module Management
       class ActivitiesController < AuthenticatedController
+        include ActivityMutation
+
         before_action :find_activity, only: %i[show mode publication_readiness publish]
         before_action :ensure_activity_access!, only: %i[show mode publication_readiness publish]
 
@@ -22,33 +24,28 @@ module API
         end
 
         def mode
-          return unless director_authorized?(:update, @activity)
-          return unless revision_current?(@activity)
+          authorize!(:update, @activity, roles: %w[director])
 
           automatic = ActiveModel::Type::Boolean.new.cast(params.expect(:automatic))
-          if automatic != @activity.token?
-            unless @activity.mode_switchable?
-              return render json: { error: 'mode_not_switchable' }, status: :unprocessable_content
-            end
 
-            Activities::ToggleMode.call(@activity, automatic:)
+          if switch_mode!(automatic)
             @activity.reload
+            render_activity
+          else
+            render json: { error: 'mode_not_switchable' }, status: :unprocessable_content
           end
-
-          render_activity
         end
 
         def publication_readiness
-          return unless director_authorized?(:update, @activity)
+          authorize!(:update, @activity)
 
           render :publication_readiness
         end
 
         def publish
-          return unless director_authorized?(:update, @activity)
-          return unless revision_current?(@activity)
+          authorize!(:update, @activity)
 
-          errors = Activities::Publish.call(@activity)
+          errors = with_locked_activity! { Activities::Publish.call(@activity) }
 
           if errors.empty?
             @activity.reload
@@ -64,6 +61,16 @@ module API
           @activity = manageable_activities.find(params.expect(:id))
         end
 
+        def switch_mode!(automatic)
+          with_locked_activity! do
+            next true if automatic == @activity.token?
+            next unless @activity.mode_switchable?
+
+            Activities::ToggleMode.call(@activity, automatic:)
+            true
+          end
+        end
+
         def accessible_activities
           manageable_activities
             .where(date: Date.current..)
@@ -71,39 +78,31 @@ module API
         end
 
         def ensure_activity_access!
-          return if Volunteer.exists?(activity: @activity, athlete: current_user.athlete)
-
-          render json: { error: 'forbidden' }, status: :forbidden
+          raise Forbidden if current_volunteer_roles.none?
         end
 
-        def director?(activity)
-          Volunteer.exists?(activity: activity, athlete: current_user.athlete, role: :director)
+        def current_volunteer_roles
+          @current_volunteer_roles ||= Volunteer.where(activity: @activity, athlete: current_user.athlete).pluck(:role)
         end
 
-        def allowed?(action, subject)
-          director?(subject.is_a?(Activity) ? subject : subject.activity) &&
-            Ability.new(current_user).can?(action, subject)
+        def ability
+          @ability ||= Ability.new(current_user)
         end
 
-        def director_authorized?(action, subject)
-          return true if allowed?(action, subject)
-
-          render json: { error: 'forbidden' }, status: :forbidden
-          false
+        def allowed?(action, subject, roles: Volunteer::MANAGER_ROLES)
+          activity = subject.is_a?(Activity) ? subject : subject.activity
+          activity.id == @activity.id && current_volunteer_roles.intersect?(roles) && ability.can?(action, subject)
         end
 
-        def revision_current?(activity)
-          return true if params[:revision].blank? || params[:revision] == activity.updated_at.iso8601(6)
-
-          render json: { error: 'conflict', revision: activity.updated_at.iso8601(6) }, status: :conflict
-          false
+        def authorize!(action, subject, roles: Volunteer::MANAGER_ROLES)
+          raise Forbidden unless allowed?(action, subject, roles:)
         end
 
         def capabilities(activity)
           {
             manage_results: allowed?(:manage, Result.new(activity:)),
             manage_volunteers: allowed?(:manage, Volunteer.new(activity:)),
-            toggle_mode: allowed?(:update, activity),
+            toggle_mode: allowed?(:update, activity, roles: %w[director]),
             publish: allowed?(:update, activity),
           }
         end
@@ -113,10 +112,11 @@ module API
           @volunteers = @activity.volunteers_roster.includes(:athlete)
           @results =
             if @capabilities[:manage_results]
-              @activity.results.includes(:athlete).order(:position)
+              @activity.results.includes(:athlete).order(:position).to_a
             else
-              Result.none
+              []
             end
+          @result_issues = Activities::ResultIssues.call(@results)
           render :show
         end
       end

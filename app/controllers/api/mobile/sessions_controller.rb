@@ -2,12 +2,12 @@
 
 module API
   module Mobile
-    class SessionsController < ApplicationController
-      before_action :authenticate_session!, only: :destroy
+    class SessionsController < API::Mobile::ApplicationController
+      before_action :require_mobile_session!, only: :destroy
 
       def otp
         user = eligible_user
-        code = MobileLoginCode.request_for!(user) if user
+        code = MobileLoginCode.request_for(user) if user
         MobileLoginMailer.with(user:, code:).login_code.deliver_later if code
 
         head :accepted
@@ -25,17 +25,11 @@ module API
       end
 
       def destroy
-        @mobile_session.revoke!
+        @current_mobile_session.revoke!
         head :no_content
       end
 
       private
-
-      def authenticate_session!
-        token = request.authorization.to_s.delete_prefix('Bearer ').presence
-        @mobile_session = MobileSession.authenticate(token)
-        render json: { error: 'unauthorized' }, status: :unauthorized unless @mobile_session
-      end
 
       def issue_session(user)
         MobileSession.issue_for!(user, device_name: params[:device_name])

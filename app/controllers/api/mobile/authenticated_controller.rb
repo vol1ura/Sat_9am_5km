@@ -2,8 +2,12 @@
 
 module API
   module Mobile
-    class AuthenticatedController < ApplicationController
-      before_action :authenticate_mobile_session!
+    class AuthenticatedController < API::Mobile::ApplicationController
+      class Forbidden < StandardError; end
+
+      rescue_from(Forbidden) { render json: { error: 'forbidden' }, status: :forbidden }
+
+      before_action :require_mobile_user!
 
       attr_reader :current_mobile_session, :current_user
 
@@ -11,13 +15,6 @@ module API
 
       def manageable_activities
         Activity.unpublished.where(date: 2.weeks.ago.to_date..)
-      end
-
-      def authenticate_mobile_session!
-        token = request.authorization.to_s.delete_prefix('Bearer ').presence
-        @current_mobile_session = MobileSession.authenticate(token)
-        @current_user = @current_mobile_session&.user
-        render json: { error: 'unauthorized' }, status: :unauthorized unless @current_user
       end
     end
   end

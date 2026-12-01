@@ -239,7 +239,10 @@ ActiveAdmin.register Result do
     delta = (inputs[:minutes].to_i * 60) + inputs[:seconds].to_i
     signed_delta = inputs[:type] == 'up' ? delta : -delta
 
-    parent.results.where(id: ids).update_all(['total_time = total_time + ?, updated_at = ?', signed_delta, Time.current])
+    parent.transaction do
+      parent.results.where(id: ids).update_all(['total_time = total_time + ?, updated_at = ?', signed_delta, Time.current])
+      Activity.where(id: parent.id).touch_all
+    end
 
     redirect_to(
       collection_path(parent),

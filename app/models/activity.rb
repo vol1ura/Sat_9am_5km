@@ -48,6 +48,7 @@ class Activity < ApplicationRecord
   def correct?
     subquery = results.left_joins(:athlete).select(
       'position, LEAD(position, 1) OVER (ORDER BY position) AS next_position, ' \
+      'ROW_NUMBER() OVER (ORDER BY position) AS row_number, ' \
       'total_time, LEAD(total_time, 1) OVER (ORDER BY position) AS next_total_time, ' \
       'athlete_id, name, gender',
     ).to_sql
@@ -55,6 +56,7 @@ class Activity < ApplicationRecord
       .from("(#{subquery}) AS ext_results")
       .where(
         'total_time IS NULL OR next_position != position + 1 OR total_time > next_total_time OR ' \
+        '(row_number = 1 AND position != 1) OR ' \
         '(athlete_id IS NOT NULL AND (name IS NULL OR gender IS NULL))',
       )
       .empty?

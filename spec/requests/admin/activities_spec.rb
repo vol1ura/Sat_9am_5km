@@ -104,7 +104,7 @@ RSpec.describe '/admin/activities' do
 
     context 'with results' do
       it 'publishes protocol and redirects to resource' do
-        create_list(:result, 2, activity:)
+        [1, 2].each { |position| create(:result, activity:, position:) }
         patch publish_admin_activity_url(activity)
         expect(flash[:notice]).to include 'Протокол успешно опубликован на сайте'
         expect(response).to redirect_to admin_activity_url(activity)

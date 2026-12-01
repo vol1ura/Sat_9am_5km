@@ -136,6 +136,8 @@ Rails.application.routes.draw do
           end
           resources :results, only: %i[create update destroy] do
             patch :reorder, on: :collection
+            delete :drop_time, on: :member
+            delete :drop_athlete, on: :member
           end
           resources :volunteers, only: %i[create update destroy]
         end

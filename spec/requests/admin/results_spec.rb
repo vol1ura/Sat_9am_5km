@@ -67,20 +67,34 @@ RSpec.describe '/admin/results' do
       end
     end
 
-    describe 'DELETE /admin/activities/1/results/1/drop_time' do
+    describe 'DELETE /admin/activities/1/results/:id/drop_time' do
       it 'changes result total_time to next result total_time' do
         second_time = results.second.total_time
         delete drop_time_admin_activity_result_url(activity, results.first, format: :js)
         expect(results.first.reload.total_time).to eq second_time
         expect(results.last.reload.total_time).to be_nil
       end
+
+      it 'clears the total_time of the last result' do
+        delete drop_time_admin_activity_result_url(activity, results.last, format: :js)
+
+        expect(response).to be_successful
+        expect(results.last.reload.total_time).to be_nil
+      end
     end
 
-    describe 'DELETE /admin/activities/1/results/1/drop_athlete' do
+    describe 'DELETE /admin/activities/1/results/:id/drop_athlete' do
       it 'changes result athlete to next result athlete' do
         second_athlete = results.second.athlete
         delete drop_athlete_admin_activity_result_url(activity, results.first, format: :js)
         expect(results.first.reload.athlete).to eq second_athlete
+        expect(results.last.reload.athlete).to be_nil
+      end
+
+      it 'clears the athlete of the last result' do
+        delete drop_athlete_admin_activity_result_url(activity, results.last, format: :js)
+
+        expect(response).to be_successful
         expect(results.last.reload.athlete).to be_nil
       end
     end
@@ -174,7 +188,10 @@ RSpec.describe '/admin/results' do
 
         expect do
           post batch_action_admin_activity_results_url(activity, params: valid_attributes)
-        end.not_to change(Audited::Audit.where(auditable_type: 'Result'), :count)
+        end
+          .to change { activity.reload.updated_at }
+          .and not_change(Audited::Audit.where(auditable_type: 'Result'), :count)
+
         expect(response).to redirect_to admin_activity_results_path(activity)
         expect(flash[:notice]).to include 'Произведён сдвиг времени (-70сек) для 2 результатов'
         expect(results.map { |result| result.reload.total_time }).to eq(original_times.map { |time| time - 70 })

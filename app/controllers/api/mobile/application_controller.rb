@@ -23,6 +23,22 @@ module API
 
         I18n.with_locale(locale, &)
       end
+
+      def authenticate_mobile_session!
+        token = request.authorization.to_s.delete_prefix('Bearer ').presence
+        @current_mobile_session = MobileSession.authenticate(token)
+        @current_user = @current_mobile_session&.user
+      end
+
+      def require_mobile_session!
+        authenticate_mobile_session!
+        render json: { error: 'unauthorized' }, status: :unauthorized unless @current_mobile_session
+      end
+
+      def require_mobile_user!
+        authenticate_mobile_session!
+        render json: { error: 'unauthorized' }, status: :unauthorized unless @current_user
+      end
     end
   end
 end

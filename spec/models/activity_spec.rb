@@ -30,4 +30,32 @@ RSpec.describe Activity do
       expect(activity.leader_result(:male).position).to eq 1
     end
   end
+
+  describe '#correct?' do
+    let(:activity) { create(:activity) }
+
+    def add_result(position, minutes)
+      create(:result, activity: activity, athlete: nil, position: position, total_time: minutes.minutes)
+    end
+
+    it 'accepts a continuous protocol starting from position 1' do
+      add_result(1, 20)
+      add_result(2, 21)
+
+      expect(activity).to be_correct
+    end
+
+    it 'rejects a protocol that does not start from position 1' do
+      add_result(3, 20)
+
+      expect(activity).not_to be_correct
+    end
+
+    it 'rejects a gap in positions' do
+      add_result(1, 20)
+      add_result(3, 21)
+
+      expect(activity).not_to be_correct
+    end
+  end
 end

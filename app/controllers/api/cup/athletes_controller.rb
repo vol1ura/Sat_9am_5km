@@ -6,25 +6,20 @@ module API
       MAX_SEARCH = 20
 
       def search
-        @athletes = search_scope.to_a
+        @athletes = Athlete.lookup(params[:q]).includes(:event, :club).limit(MAX_SEARCH).to_a
         @volunteering_by_role = volunteering_by_role(@athletes.map(&:id))
       end
 
       private
 
-      def search_scope
-        Athlete.lookup(params[:q]).includes(:event, :club).limit(MAX_SEARCH)
-      end
-
       def volunteering_by_role(athlete_ids)
         return {} if athlete_ids.empty?
 
-        counts = Hash.new { |by_athlete, athlete_id| by_athlete[athlete_id] = {} }
         grouped = Volunteer.published.where(athlete_id: athlete_ids).group(:athlete_id, :role).count
-        grouped.each do |(athlete_id, role), count|
-          counts[athlete_id][role] = count
+
+        grouped.each_with_object(Hash.new { |h, k| h[k] = {} }) do |((athlete_id, role), count), h|
+          h[athlete_id][role] = count
         end
-        counts
       end
     end
   end
