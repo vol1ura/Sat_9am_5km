@@ -81,13 +81,20 @@ sudo apt-get install -y libyaml-dev
 
 2. Install Rust to build Ruby with YJIT on the next step
 ```
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+rustc --version
 ```
 
-3. Install or update `rbenv` using [rbenv-installer](https://github.com/rbenv/rbenv-installer#rbenv-installer):
+3. Install `rbenv` using [rbenv-installer](https://github.com/rbenv/rbenv-installer#rbenv-installer)
+```
+# or just update
+git -C ~/.rbenv/plugins/ruby-build pull --ff-only
+```
 
 4. Then install Ruby
 ```
-rbenv install 3.4.5
-rbenv global 3.4.5
+RUBY_CONFIGURE_OPTS="--enable-yjit --disable-install-doc" rbenv install 3.4.13
+RBENV_VERSION=3.4.13 rbenv exec ruby --yjit -v
+rbenv global 3.4.13
+ruby --yjit -e 'p RubyVM::YJIT.enabled?'
 ```

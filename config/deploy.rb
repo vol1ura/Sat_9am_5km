@@ -4,7 +4,7 @@ lock '~> 3.19'
 set :user, ENV['DEPLOY_USER']
 
 set :rbenv_type, :user
-set :rbenv_ruby, '3.4.5'
+set :rbenv_ruby, '3.4.13'
 
 set :application, ENV['APP_NAME']
 

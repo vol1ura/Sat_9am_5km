@@ -1,7 +1,7 @@
-FROM ruby:3.4.5-alpine
+FROM ruby:3.4.13-alpine
 
 RUN apk --no-cache add \
-    build-base postgresql-dev nodejs yarn \
+    build-base postgresql-dev nodejs yarn git \
     tzdata vim openssh vips-dev yaml-dev curl
 
 # Russian locale settings
