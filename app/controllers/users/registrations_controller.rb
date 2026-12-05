@@ -2,6 +2,8 @@
 
 module Users
   class RegistrationsController < Devise::RegistrationsController
+    before_action :reject_honeypot, only: :create
+
     def new
       build_resource(email: params.dig(:user, :email))
       resource.build_athlete
@@ -28,6 +30,10 @@ module Users
     end
 
     private
+
+    def reject_honeypot
+      redirect_to(new_user_session_path) if params.dig(:user, :nickname).present?
+    end
 
     def collect_custom_errors
       resource.athlete.errors.add(:gender, t('devise.registrations.new.gender_required')) if resource.athlete.gender.blank?

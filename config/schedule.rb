@@ -14,6 +14,10 @@ set :chronic_options, hours24: true
 #
 # Learn more: http://github.com/javan/whenever
 
+every 5.minutes do
+  rake 'pghero:capture_query_stats'
+end
+
 every :friday, at: '1' do
   rake 'pghero:clean_query_stats'
 end
@@ -30,10 +34,7 @@ every :sunday, at: '5:30' do
   rake 'sitemap:create'
 end
 
-every :sunday, at: '12' do
+every :sunday, at: '12', sequential: true do
   rake 'notification:doubled_results'
-end
-
-every :sunday, at: '12:05' do
   rake 'notification:incorrect_activities'
 end

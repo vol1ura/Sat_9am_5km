@@ -57,6 +57,15 @@ RSpec.describe '/user' do
       end
     end
 
+    context 'when the honeypot field is filled in' do
+      let(:params) { valid_params.deep_merge(user: { nickname: 'spam_bot' }) }
+
+      it 'does not create the user and redirects to the sign-in page' do
+        expect { post user_registration_path, params: }.not_to change(User, :count)
+        expect(response).to redirect_to new_user_session_path
+      end
+    end
+
     context 'without policy_accepted' do
       let(:params) { valid_params.deep_merge(user: { policy_accepted: '0' }) }
 

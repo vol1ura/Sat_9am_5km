@@ -42,7 +42,7 @@ module Ui
 
     def threshold_state_classes(threshold)
       if threshold <= @current
-        'bg-brand-fill/10 text-brand'
+        'bg-brand-fill text-brand-fg'
       elsif threshold == target && !completed?
         'border border-dashed border-brand/30 bg-surface text-brand'
       else
