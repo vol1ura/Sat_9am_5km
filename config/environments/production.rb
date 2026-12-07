@@ -50,7 +50,7 @@ Rails.application.configure do
   config.active_support.report_deprecations = false
 
   # Replace the default in-process memory cache store with a durable alternative.
-  config.cache_store = :mem_cache_store, 'localhost:11211', { pool: { size: 10, timeout: 5 } }
+  config.cache_store = :mem_cache_store, '127.0.0.1:11211', { pool: { size: 10, timeout: 5 } }
   config.session_store :cookie_store, expire_after: 1.month
 
   # Replace the default in-process and non-durable queuing backend for Active Job.

@@ -46,7 +46,7 @@
   <div class="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2">
     <%= render Ui::CardComponent.new(class: 'h-full') do %>
       <div class="text-center">
-        <%= image_tag user_image_path(@athlete&.user), class: 'avatar-100 mb-3 mx-auto' if @athlete&.user %>
+        <%= image_tag user_image_path(@athlete.user), class: 'avatar-100 mb-3 mx-auto', alt: '' if @athlete&.user %>
         <p class="font-semibold"><%= @athlete&.name || t('common.nobody') %></p>
         <div class="mt-2">
           <%= render 'friend_stats', stats: @friend_duels[:stats] %>
@@ -56,7 +56,7 @@
 
     <%= render Ui::CardComponent.new(class: 'h-full') do %>
       <div class="text-center">
-        <%= image_tag user_image_path(@friend.user), class: 'avatar-100 mb-3 mx-auto' %>
+        <%= image_tag user_image_path(@friend.user), class: 'avatar-100 mb-3 mx-auto', alt: '' %>
         <p class="font-semibold">
           <%= link_to @friend.name, athlete_path(@friend), class: 'text-ink no-underline hover:text-link' %>
         </p>
@@ -68,9 +68,7 @@
   <div>
     <%= render Ui::SectionHeaderComponent.new(title: t('.duel_history')) %>
 
-    <% @friend_duels[:duels].each do |duel| %>
-      <%= render 'duel', duel: %>
-    <% end %>
+    <%= render partial: 'duel', collection: @friend_duels[:duels], as: :duel %>
   </div>
 <% else %>
   <div class="py-5 text-center">

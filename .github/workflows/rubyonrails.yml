@@ -45,7 +45,7 @@ jobs:
           cache: yarn
       - name: Install yarn dependencies
         run: yarn install --frozen-lockfile
-      - name: Lint SCSS and JavaScript files
+      - name: Lint ERB, SCSS and JavaScript files
         run: yarn lint
 
   test:

@@ -481,7 +481,7 @@ en:
       first: '⏮️'
       next: '▶️'
       last: '⏭️'
-      truncate: '&hellip;'
+      truncate: '…'
   layouts:
     mailer:
       socials: 'Our social networks:'
@@ -669,7 +669,7 @@ en:
       events_html: 'Currently, our system displays <a href="%{link}">results from %{events_count} locations</a>: %{events}.'
       s95_abroad:
         title: S95 Runs Abroad
-        body: "Saturday runs are also held in other countries - these are %{countries}. All results are accounted for in a unified system and displayed in participants' personal profiles."
+        body_html: "Saturday runs are also held in other countries - these are %{countries}. All results are accounted for in a unified system and displayed in participants' personal profiles."
       back: Back
       forward: Forward
     rules:

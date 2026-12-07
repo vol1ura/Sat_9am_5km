@@ -1,11 +1,11 @@
-<span class="favorite-heart-event-<%= event.id %>">
+<%= tag.span class: "favorite-heart-event-#{event.id}" do %>
   <% if user_signed_in? %>
     <% favorited = current_user.favorite_event?(event) %>
     <%= button_to event_favorite_event_path(event.code_name),
                   method: :put,
                   class: 'relative z-2 border-0 bg-transparent p-0',
                   title: favorited ? t('favorite_events.remove') : t('favorite_events.add') do %>
-      <i class="<%= favorited ? 'fa-solid' : 'fa-regular' %> fa-heart text-lg <%= favorited ? 'text-danger' : 'text-ink-muted' %>"></i>
+      <%= tag.i class: "#{favorited ? 'fa-solid text-danger' : 'fa-regular text-ink-muted'} fa-heart text-lg" %>
     <% end %>
   <% end %>
-</span>
+<% end %>

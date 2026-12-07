@@ -29,10 +29,14 @@
       </div>
     </div>
     <div class="relative w-fit shrink-0">
-      <%= image_tag user_image_path(@athlete.user),
-                    class: 'h-28 w-28 rounded-full border-4 border-brand/25 object-cover sm:h-32 sm:w-32',
-                    alt: athlete_name,
-                    title: athlete_name %>
+      <%=
+        image_tag(
+          user_image_path(@athlete.user),
+          class: 'h-28 w-28 rounded-full border-4 border-brand/25 object-cover sm:h-32 sm:w-32',
+          alt: athlete_name,
+          title: athlete_name,
+        )
+      %>
       <button
         type="button"
         class="absolute -end-1 -top-1 flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-sm hover:bg-accent-subtle"

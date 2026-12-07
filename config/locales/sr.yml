@@ -532,7 +532,7 @@ sr:
       first: '⏮️'
       next: '▶️'
       last: '⏭️'
-      truncate: '&hellip;'
+      truncate: '…'
   layouts:
     mailer:
       socials: 'Naše društvene mreže:'
@@ -810,7 +810,7 @@ sr:
       events_html: 'Sistem trenutno prikazuje <a href="%{link}">rezultate %{events_count} lokacija</a>: %{events}.'
       s95_abroad:
         title: S95 trke u drugim zemljama
-        body: Danas se naše trke organizuju i u %{countries}. Svi rezultati se čuvaju u jednom sistemu odakle ćete imati uvid u profile atletiča.
+        body_html: Danas se naše trke organizuju i u %{countries}. Svi rezultati se čuvaju u jednom sistemu odakle ćete imati uvid u profile atletiča.
       back: Nazad
       forward: Napred
     rules:

@@ -1,0 +1,54 @@
+# Herb configuration for HTML+ERB templates.
+# Docs: https://herb-tools.dev/configuration
+
+version: 0.11.3
+
+framework: actionview
+
+files:
+  exclude:
+    - 'public/**/*'
+    - 'vendor/**/*'
+    - 'node_modules/**/*'
+    - 'tmp/**/*'
+    - 'coverage/**/*'
+    - 'storage/**/*'
+
+linter:
+  enabled: true
+  failLevel: error
+  logLevel: warning
+
+  rules:
+    # `head_info` is a side-effecting helper that writes `content_for`, so it is
+    # intentionally called from silent ERB tags. The rule reports false positives.
+    erb-no-unused-expressions:
+      enabled: false
+
+    # The application does not enable a nonce-based Content Security Policy yet,
+    # so inline scripts do not need a nonce.
+    html-require-script-nonce:
+      enabled: false
+
+    actionview-no-implicit-polymorphic-url:
+      enabled: false
+
+    actionview-prefer-qualified-partial-path:
+      enabled: false
+
+    # Existing partials still rely on instance variables. Keep the rule visible in
+    # editors as a hint while they are migrated to locals incrementally.
+    erb-no-instance-variables-in-partials:
+      severity: hint
+
+    ujs-prefer-turbo-confirm:
+      exclude:
+        - 'app/views/admin/**/*'
+
+    ujs-prefer-turbo-method:
+      exclude:
+        - 'app/views/admin/**/*'
+
+    ujs-no-remote-attribute:
+      exclude:
+        - 'app/views/admin/**/*'

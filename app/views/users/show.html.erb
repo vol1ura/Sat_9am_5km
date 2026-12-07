@@ -20,12 +20,21 @@
           <i class="fa-solid fa-qrcode mt-0.5 w-4 shrink-0 text-brand" aria-hidden="true"></i>
           <div>
             <%=
-              link_to(
-                "A#{current_user.athlete.code}",
-                '#',
-                class: 'font-medium',
+              button_tag(
+                type: :button,
+                class: 'group inline-flex items-center gap-1 font-medium transition-colors hover:text-accent',
                 data: { controller: 'dialog', dialog_id_value: 'barcodeModal', action: 'click->dialog#open' },
-              )
+              ) do
+                safe_join(
+                  [
+                    "A#{current_user.athlete.code}",
+                    tag.i(
+                      class: 'fa-solid fa-chevron-right text-[10px] text-ink-muted transition-transform group-hover:translate-x-0.5',
+                      aria: { hidden: true },
+                    ),
+                  ],
+                )
+              end
             %>
           </div>
         </div>

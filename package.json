@@ -7,9 +7,11 @@
     "lint:js:fix": "eslint 'app/javascript/**/*.js' --fix",
     "lint:scss": "stylelint 'app/assets/stylesheets/**/*.scss'",
     "lint:scss:fix": "stylelint 'app/assets/stylesheets/**/*.scss' --fix",
-    "lint": "yarn lint:js && yarn lint:scss"
+    "lint:herb": "herb-lint",
+    "lint": "yarn lint:js && yarn lint:scss && yarn lint:herb"
   },
   "devDependencies": {
+    "@herb-tools/linter": "^0.11.3",
     "@stylistic/stylelint-plugin": "^4.0.0",
     "eslint": "^9.39.1",
     "eslint-plugin-import": "^2.32.0",

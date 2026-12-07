@@ -415,7 +415,7 @@
   }
 
   .page-container {
-    @apply mx-auto w-full max-w-5xl px-4;
+    @apply mx-auto w-full max-w-5xl;
   }
 
   .page-container--narrow {

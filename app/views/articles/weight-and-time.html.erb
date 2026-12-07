@@ -40,12 +40,12 @@
 
             <div>
               <label for="weightKg" class="block text-sm font-medium text-ink">Ваш текущий вес (кг)</label>
-              <input id="weightKg" type="number" step="0.1" min="20" max="200" class="<%= form_input_class(extra: 'mt-1') %>" placeholder="например, 72.5" inputmode="numeric" data-action="input->weight-time#recalculate change->weight-time#recalculate" data-weight-time-target="weight">
+              <input id="weightKg" type="number" autocomplete="off" step="0.1" min="20" max="200" class="<%= form_input_class(extra: 'mt-1') %>" placeholder="например, 72.5" inputmode="numeric" data-action="input->weight-time#recalculate change->weight-time#recalculate" data-weight-time-target="weight">
             </div>
 
             <div>
               <label for="finishTime" class="block text-sm font-medium text-ink">Ваше время на выбранной дистанции</label>
-              <input id="finishTime" type="text" class="<%= form_input_class(extra: 'mt-1') %>" placeholder="чч:мм:сс" inputmode="numeric" data-action="input->weight-time#recalculate change->weight-time#recalculate" data-weight-time-target="time" data-controller="time-input">
+              <input id="finishTime" type="text" autocomplete="off" class="<%= form_input_class(extra: 'mt-1') %>" placeholder="чч:мм:сс" inputmode="numeric" data-action="input->weight-time#recalculate change->weight-time#recalculate" data-weight-time-target="time" data-controller="time-input">
             </div>
           </div>
 

@@ -38,8 +38,9 @@
               .pluck(:code)
               .map { |code| external_link_to t("country.#{code}"), "https://s95.#{code}/" }
               .to_sentence
+              .html_safe
         %>
-        <p><%= raw t '.s95_abroad.body', countries: countries_links %></p>
+        <p><%= t '.s95_abroad.body_html', countries: countries_links %></p>
       </section>
     </div>
   </article>
