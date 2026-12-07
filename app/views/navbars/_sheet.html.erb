@@ -20,22 +20,7 @@
     </button>
   </div>
   <div class="px-4 py-2">
-    <% if Date.current.month == 12 || (Date.current.month == 1 && Date.current.day == 1) %>
-      <section class="py-3">
-        <ul class="space-y-1">
-          <li>
-            <%= link_to page_path(page: 'additional-events'), class: nav_sheet_link_class(active: controller_name == 'pages' && params[:page] == 'additional-events') do %>
-              <span class="flex items-center gap-3">
-                <i class="fa-solid fa-snowman w-4 text-center" aria-hidden="true"></i>
-                <%= nav_label(:'1_january') %>
-              </span>
-            <% end %>
-          </li>
-        </ul>
-      </section>
-    <% end %>
-
-    <% Navigation::SHEET_SECTIONS.each do |section| %>
+    <% Navigation.sheet_sections.each do |section| %>
       <section class="py-3">
         <% if section[:key].present? %>
           <h3 class="mb-2 px-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">

@@ -17,9 +17,19 @@ module Navigation
     joining: { controller: 'pages', page: 'joining' },
     contacts: { controller: 'pages', page: 'feedback' },
     articles: { controller: 'articles' },
+    '1_january': { controller: 'pages', page: 'additional-events' },
   }.freeze
 
   CONTACTS_PAGE_ITEM = { key: :contacts, path: :page_path, params: { page: 'feedback' } }.freeze
+  ADDITIONAL_EVENTS_ITEM = { key: :'1_january', path: :page_path, params: { page: 'additional-events' } }.freeze
+
+  FOOTER_SECTIONS_ITEMS = [
+    { key: :events, path: :events_path },
+    { key: :results, path: :activities_path },
+    { key: :ratings, path: :ratings_path, params: { type: 'results' } },
+    { key: :badges, path: :badges_path },
+    { key: :articles, path: :articles_path },
+  ].freeze
 
   MOVEMENT_ITEMS = [
     CONTACTS_PAGE_ITEM,
@@ -38,23 +48,6 @@ module Navigation
     [:sr, 'Srpski', '🇷🇸'],
   ].freeze
 
-  FOOTER_SECTIONS = [
-    {
-      heading_key: :sections,
-      items: [
-        { key: :events, path: :events_path },
-        { key: :results, path: :activities_path },
-        { key: :ratings, path: :ratings_path, params: { type: 'results' } },
-        { key: :badges, path: :badges_path },
-        { key: :articles, path: :articles_path },
-      ],
-    },
-    {
-      heading_key: :movement,
-      items: MOVEMENT_ITEMS,
-    },
-  ].freeze
-
   BOTTOM_NAV_ITEMS = [
     { key: :events, path: :map_events_path, icon: 'map-location-dot' },
     { key: :results, path: :activities_path, icon: 'square-poll-horizontal' },
@@ -62,25 +55,52 @@ module Navigation
     { key: :more, action: :sheet, icon: 'ellipsis' },
   ].freeze
 
-  DESKTOP_NAV_ITEMS = [
-    { key: :events, path: :events_path },
-    { key: :results, path: :activities_path },
-    { key: :ratings, path: :ratings_path, params: { type: 'results' } },
-    { key: :badges, path: :badges_path },
-    { key: :movement, children: [*MOVEMENT_ITEMS, { key: :articles, path: :articles_path }] },
-  ].freeze
+  def self.sheet_sections
+    [
+      {
+        key: :sections,
+        items: [
+          { key: :badges, path: :badges_path },
+          { key: :articles, path: :articles_path },
+          (ADDITIONAL_EVENTS_ITEM if additional_events_visible?),
+        ].compact,
+      },
+      {
+        key: :movement,
+        items: MOVEMENT_ITEMS,
+      },
+    ]
+  end
 
-  SHEET_SECTIONS = [
-    {
-      key: :sections,
-      items: [
-        { key: :badges, path: :badges_path },
-        { key: :articles, path: :articles_path },
-      ],
-    },
-    {
-      key: :movement,
-      items: MOVEMENT_ITEMS,
-    },
-  ].freeze
+  def self.footer_sections
+    [
+      {
+        heading_key: :sections,
+        items: [
+          *FOOTER_SECTIONS_ITEMS,
+          (ADDITIONAL_EVENTS_ITEM if additional_events_visible?),
+        ].compact,
+      },
+      {
+        heading_key: :movement,
+        items: MOVEMENT_ITEMS,
+      },
+    ]
+  end
+
+  def self.desktop_nav_items
+    [
+      { key: :events, path: :events_path },
+      { key: :results, path: :activities_path },
+      { key: :ratings, path: :ratings_path, params: { type: 'results' } },
+      { key: :badges, path: :badges_path },
+      { key: :movement, children: [*MOVEMENT_ITEMS, { key: :articles, path: :articles_path }] },
+      (ADDITIONAL_EVENTS_ITEM if additional_events_visible?),
+    ].compact
+  end
+
+  def self.additional_events_visible?
+    date = Date.current
+    date.month == 12 || (date.month == 1 && date.day == 1)
+  end
 end

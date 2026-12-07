@@ -11,7 +11,7 @@
       <% end %>
 
       <nav class="hidden ms-4 min-w-0 flex-1 items-center justify-start gap-0.5 md:flex xl:gap-1" aria-label="Primary">
-        <% Navigation::DESKTOP_NAV_ITEMS.each do |item| %>
+        <% Navigation.desktop_nav_items.each do |item| %>
           <% if item[:children] %>
             <div class="relative shrink-0" data-controller="dropdown">
               <button

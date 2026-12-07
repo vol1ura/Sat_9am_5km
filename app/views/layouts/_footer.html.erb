@@ -9,7 +9,7 @@
       </div>
 
       <div class="grid grid-cols-1 min-[360px]:grid-cols-2 gap-8 lg:contents">
-        <% Navigation::FOOTER_SECTIONS.each do |section| %>
+        <% Navigation.footer_sections.each do |section| %>
           <div class="min-w-0">
             <h3 class="mb-3 text-xs font-semibold uppercase tracking-wide text-ink-muted">
               <%= nav_label(section[:heading_key]) %>
