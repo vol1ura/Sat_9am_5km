@@ -119,4 +119,9 @@ module ApplicationHelper
   def user_image_path(user)
     user&.image&.attached? ? user.image.variant(:web) : '/images/person.jpg'
   end
+
+  def user_image_url(user)
+    path = user_image_path(user)
+    path.is_a?(String) ? "#{request.base_url}#{path}" : url_for(path)
+  end
 end
