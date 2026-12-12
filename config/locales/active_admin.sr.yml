@@ -210,6 +210,7 @@ sr:
         many: "Uspešno obrisano: %{count} %{plural_model}"
         other: "Uspešno obrisano: %{count} %{plural_model}"
       successfully_moved_time: "Promena vremena (%{delta}sek) za %{count} rezultata"
+      negative_result_time: "Vreme nije promenjeno: od izabranih rezultata možete oduzeti najviše %{seconds} sekundi."
       selection_toggle_explanation: "(Označi sve / Deselektuj)"
       action_label: "%{title}"
       labels:

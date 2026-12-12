@@ -234,15 +234,26 @@ ActiveAdmin.register Result do
     },
   ) do |ids, inputs|
     authorize! :update, parent
-    raise ActiveAdmin::AccessDenied.new(current_user, :update, parent) if parent.published?
-
     delta = (inputs[:minutes].to_i * 60) + inputs[:seconds].to_i
     signed_delta = inputs[:type] == 'up' ? delta : -delta
 
-    parent.transaction do
-      parent.results.where(id: ids).update_all(['total_time = total_time + ?, updated_at = ?', signed_delta, Time.current])
+    moved = parent.with_lock do
+      raise ActiveAdmin::AccessDenied.new(current_user, :update, parent) if parent.published?
+
+      selected = parent.results.where(id: ids)
+      if signed_delta.negative?
+        shortest_time = selected.order(:id).lock.pluck(:total_time).compact.min
+        if shortest_time && (shortest_time + signed_delta).negative?
+          flash[:error] = I18n.t('active_admin.batch_actions.negative_result_time', seconds: [shortest_time, 0].max)
+          next false
+        end
+      end
+
+      selected.update_all(['total_time = total_time + ?, updated_at = ?', signed_delta, Time.current])
       Activity.where(id: parent.id).touch_all
+      true
     end
+    next redirect_to(collection_path(parent)) unless moved
 
     redirect_to(
       collection_path(parent),

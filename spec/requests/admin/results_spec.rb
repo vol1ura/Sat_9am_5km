@@ -197,6 +197,28 @@ RSpec.describe '/admin/results' do
         expect(results.map { |result| result.reload.total_time }).to eq(original_times.map { |time| time - 70 })
       end
 
+      it 'rejects the entire shift when any selected finish time would become negative' do
+        results.first.update!(total_time: 60)
+        results.second.update!(total_time: 120)
+
+        expect do
+          post batch_action_admin_activity_results_url(activity, params: valid_attributes)
+        end.not_to(change { results.map { |result| result.reload.total_time } })
+
+        expect(response).to redirect_to admin_activity_results_path(activity)
+        expect(flash[:error]).to eq I18n.t('active_admin.batch_actions.negative_result_time', seconds: 60)
+      end
+
+      it 'allows a finish time of exactly zero and leaves missing times empty' do
+        results.first.update!(total_time: 70)
+        results.second.update!(total_time: nil)
+
+        post batch_action_admin_activity_results_url(activity, params: valid_attributes)
+
+        expect(response).to redirect_to admin_activity_results_path(activity)
+        expect(results.map { |result| result.reload.total_time }).to eq([0, nil])
+      end
+
       it 'does not update results outside the parent activity' do
         foreign_result = create(:result)
         foreign_time = foreign_result.total_time

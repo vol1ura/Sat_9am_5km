@@ -210,6 +210,7 @@ ru:
         many: "Успешно удалено: %{count} %{plural_model}"
         other: "Успешно удалено: %{count} %{plural_model}"
       successfully_moved_time: "Произведён сдвиг времени (%{delta}сек) для %{count} результатов"
+      negative_result_time: "Время не изменено: у выбранных результатов можно вычесть не больше %{seconds} сек."
       selection_toggle_explanation: "(Отметить всё / Снять выделение)"
       action_label: "%{title}"
       labels:
