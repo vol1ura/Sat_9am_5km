@@ -862,7 +862,7 @@ ru:
           description: Создай профиль, заполнив простую форму
         choose_run:
           title: Выбери забег
-          description: Более 30 точек в 3 странах
+          description: Более 40 точек в 4 странах
         come_saturday:
           title: Приходи в субботу
           description: 'Старт в 09:00, дистанцию можно пройти или пробежать'

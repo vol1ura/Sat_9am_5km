@@ -738,7 +738,7 @@ sr:
           description: Napravi profil, popuni jednostavnu formu
         choose_run:
           title: Izaberi trku
-          description: Više od 30 lokacija u 3 zemlje
+          description: Više od 40 lokacija u 4 zemlje
         come_saturday:
           title: Dođi u subotu
           description: "Start u 09:00, distancu možete preći ili proći"
