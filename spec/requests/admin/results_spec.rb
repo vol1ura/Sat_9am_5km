@@ -206,17 +206,31 @@ RSpec.describe '/admin/results' do
         end.not_to(change { results.map { |result| result.reload.total_time } })
 
         expect(response).to redirect_to admin_activity_results_path(activity)
-        expect(flash[:error]).to eq I18n.t('active_admin.batch_actions.negative_result_time', seconds: 60)
+        expect(flash[:error]).to eq I18n.t('active_admin.batch_actions.nonpositive_result_time')
       end
 
-      it 'allows a finish time of exactly zero and leaves missing times empty' do
+      it 'rejects a shift that would make a finish time exactly zero' do
         results.first.update!(total_time: 70)
         results.second.update!(total_time: nil)
+
+        expect do
+          post batch_action_admin_activity_results_url(activity, params: valid_attributes)
+        end.not_to(change { results.map { |result| result.reload.total_time } })
+
+        expect(flash[:error]).to eq I18n.t('active_admin.batch_actions.nonpositive_result_time')
+      end
+
+      it 'allows one second and counts only results with a finish time' do
+        results.first.update!(total_time: 71)
+        results.second.update!(total_time: nil)
+        missing_time_updated_at = results.second.updated_at
 
         post batch_action_admin_activity_results_url(activity, params: valid_attributes)
 
         expect(response).to redirect_to admin_activity_results_path(activity)
-        expect(results.map { |result| result.reload.total_time }).to eq([0, nil])
+        expect(results.map { |result| result.reload.total_time }).to eq([1, nil])
+        expect(results.second.updated_at).to eq(missing_time_updated_at)
+        expect(flash[:notice]).to eq I18n.t('active_admin.batch_actions.successfully_moved_time', delta: -70, count: 1)
       end
 
       it 'does not update results outside the parent activity' do

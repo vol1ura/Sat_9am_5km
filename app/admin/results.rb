@@ -237,30 +237,31 @@ ActiveAdmin.register Result do
     delta = (inputs[:minutes].to_i * 60) + inputs[:seconds].to_i
     signed_delta = inputs[:type] == 'up' ? delta : -delta
 
-    moved = parent.with_lock do
+    moved_count = parent.with_lock do
       raise ActiveAdmin::AccessDenied.new(current_user, :update, parent) if parent.published?
 
       selected = parent.results.where(id: ids)
-      if signed_delta.negative?
-        shortest_time = selected.order(:id).lock.pluck(:total_time).compact.min
-        if shortest_time && (shortest_time + signed_delta).negative?
-          flash[:error] = I18n.t('active_admin.batch_actions.negative_result_time', seconds: [shortest_time, 0].max)
-          next false
-        end
+      locked_times = selected.order(:id).lock.select(:total_time)
+      shortest_time = Result.from(locked_times, :results).minimum(:total_time)
+      if shortest_time && shortest_time + signed_delta <= 0
+        flash[:error] = I18n.t('active_admin.batch_actions.nonpositive_result_time')
+        next
       end
 
-      selected.update_all(['total_time = total_time + ?, updated_at = ?', signed_delta, Time.current])
-      Activity.where(id: parent.id).touch_all
-      true
+      count = selected.where.not(total_time: nil).update_all(
+        ['total_time = total_time + ?, updated_at = ?', signed_delta, Time.current],
+      )
+      Activity.where(id: parent.id).touch_all if count.positive?
+      count
     end
-    next redirect_to(collection_path(parent)) unless moved
+    next redirect_to(collection_path(parent)) unless moved_count
 
     redirect_to(
       collection_path(parent),
       notice: I18n.t(
         'active_admin.batch_actions.successfully_moved_time',
         delta: signed_delta,
-        count: ids.count,
+        count: moved_count,
       ),
     )
   end
