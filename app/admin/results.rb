@@ -241,9 +241,8 @@ ActiveAdmin.register Result do
       raise ActiveAdmin::AccessDenied.new(current_user, :update, parent) if parent.published?
 
       selected = parent.results.where(id: ids)
-      locked_times = selected.order(:id).lock.select(:total_time)
-      shortest_time = Result.from(locked_times, :results).minimum(:total_time)
-      if shortest_time && shortest_time + signed_delta <= 0
+      times = selected.order(:id).lock.pluck(:total_time)
+      if times.compact.any? { |time| time + signed_delta <= 0 }
         flash[:error] = I18n.t('active_admin.batch_actions.nonpositive_result_time')
         next
       end
