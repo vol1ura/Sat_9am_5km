@@ -233,6 +233,17 @@ RSpec.describe '/admin/results' do
         expect(flash[:notice]).to eq I18n.t('active_admin.batch_actions.successfully_moved_time', delta: -70, count: 1)
       end
 
+      it 'reports zero updates without an error when all selected finish times are missing' do
+        results.each { |result| result.update!(total_time: nil) }
+
+        expect do
+          post batch_action_admin_activity_results_url(activity, params: valid_attributes)
+        end.not_to(change { results.map { |result| result.reload.updated_at } })
+
+        expect(flash[:error]).to be_nil
+        expect(flash[:notice]).to eq I18n.t('active_admin.batch_actions.successfully_moved_time', delta: -70, count: 0)
+      end
+
       it 'does not update results outside the parent activity' do
         foreign_result = create(:result)
         foreign_time = foreign_result.total_time

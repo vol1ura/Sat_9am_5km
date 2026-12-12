@@ -240,16 +240,16 @@ ActiveAdmin.register Result do
     moved_count = parent.with_lock do
       raise ActiveAdmin::AccessDenied.new(current_user, :update, parent) if parent.published?
 
-      selected = parent.results.where(id: ids)
-      times = selected.order(:id).lock.pluck(:total_time)
-      if times.compact.any? { |time| time + signed_delta <= 0 }
+      selected = parent.results.where(id: ids).where.not(total_time: nil)
+      minimum = selected.select(Arel.sql('MIN(total_time)'))
+      count = selected.where('? + (?) > 0', signed_delta, minimum).update_all(
+        ['total_time = total_time + ?, updated_at = ?', signed_delta, Time.current],
+      )
+      if count.zero? && selected.exists?
         flash[:error] = I18n.t('active_admin.batch_actions.nonpositive_result_time')
         next
       end
 
-      count = selected.where.not(total_time: nil).update_all(
-        ['total_time = total_time + ?, updated_at = ?', signed_delta, Time.current],
-      )
       Activity.where(id: parent.id).touch_all if count.positive?
       count
     end
