@@ -21,11 +21,11 @@ module Notification
       false
     end
 
-    # :nocov:
+    # simplecov:disable
     # Notification message
     def text
       raise NotImplementedError, "Method 'text' must be implemented in the final class"
     end
-    # :nocov:
+    # simplecov:enable
   end
 end

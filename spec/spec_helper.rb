@@ -20,12 +20,10 @@ if ENV['COVERAGE'] == 'on'
   SimpleCov.start 'rails' do
     formatter SimpleCov::Formatter::SimpleFormatter if ENV['CI']
     enable_coverage :branch
-    add_group 'ActiveAdmin', 'app/admin'
-    add_group 'Services', 'app/services'
-    add_filter '/spec/'
-    add_filter do |source_file|
-      source_file.lines.count <= 7
-    end
+    group 'ActiveAdmin', 'app/admin'
+    group 'Services', 'app/services'
+    skip '/spec/'
+    skip { |source_file| source_file.lines.count <= 7 }
   end
 end
 
