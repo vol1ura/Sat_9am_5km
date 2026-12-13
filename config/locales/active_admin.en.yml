@@ -206,7 +206,6 @@ en:
         one: "Successfully deleted: 1 %{model}"
         other: "Successfully deleted: %{count} %{plural_model}"
       successfully_moved_time: "Time shift (%{delta}sec) performed for %{count} results"
-      nonpositive_result_time: "Time was not changed: a selected finish time would be zero or negative."
       selection_toggle_explanation: "(Select All / Deselect)"
       action_label: "%{title}"
       labels:
