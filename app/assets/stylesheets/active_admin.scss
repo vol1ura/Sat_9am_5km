@@ -124,8 +124,13 @@ input[type="date"] {
 }
 
 body.index #sidebar.s95-arctic-sidebar {
-  top: 4.5rem;
+  --s95-sidebar-top: 4.5rem;
+  top: var(--s95-sidebar-top);
   z-index: 4;
+
+  #filters_sidebar_section {
+    max-height: min(80vh, calc(100dvh - var(--s95-sidebar-top) - 0.5rem));
+  }
 
   .s95-arctic-trigger {
     top: 30px;
@@ -195,7 +200,7 @@ body.admin_activities #titlebar_right .action_item a:is([href$="/publish"], [hre
 @media (max-width: 575.98px) {
   // The floating native icon must not cover an action in a wrapped title bar.
   body.index #sidebar.s95-arctic-sidebar {
-    top: 10rem;
+    --s95-sidebar-top: 10rem;
   }
 
   #titlebar_right .action_items {
