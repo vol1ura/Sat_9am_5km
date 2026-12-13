@@ -1,6 +1,6 @@
 {
   const row = document.getElementById('<%= dom_id result %>');
-  row.querySelector('.col-athlete').innerHTML = '<%= j render('admin/results/athlete_link', formats: [:html], result:) %>';
+  row.querySelector('.col-athlete').innerHTML = '<%= j render('admin/results/athlete_link', formats: [:html], result: result) %>';
   row.querySelector('.result-reset-athlete')?.toggleAttribute('hidden', <%= result.athlete_id.nil? %>);
   row.classList.toggle('athlete-error', <%= !result.correct? %>);
 }

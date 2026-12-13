@@ -82,7 +82,7 @@ RSpec.describe '/admin/athletes' do
 
   describe 'GET /admin/athletes/1/trophies' do
     let(:badge) { create(:badge, :funrun) }
-    let(:trophy) { create(:trophy, badge:, date: 1.week.ago.to_date) }
+    let(:trophy) { create(:trophy, badge: badge, date: 1.week.ago.to_date) }
 
     before { create(:permission, user: user, action: 'manage', subject_class: 'Athlete') }
 

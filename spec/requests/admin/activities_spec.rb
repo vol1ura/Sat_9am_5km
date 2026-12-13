@@ -111,7 +111,7 @@ RSpec.describe '/admin/activities' do
 
     context 'with results' do
       it 'offers publication for a valid protocol' do
-        create(:result, activity:, position: 1)
+        create(:result, activity: activity, position: 1)
 
         get admin_activity_url(activity)
 
