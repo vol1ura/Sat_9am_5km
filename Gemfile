@@ -12,6 +12,7 @@ gem 'activeadmin_quill_editor'
 gem 'activeadmin-searchable_select'
 gem 'active_storage_dashboard'
 gem 'active_storage_validations'
+gem 'arctic_admin', '~> 4.4.1'
 gem 'audited'
 gem 'bootsnap', require: false
 gem 'cancancan'

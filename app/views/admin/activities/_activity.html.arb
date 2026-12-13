@@ -9,7 +9,7 @@ columns do
         row 'Забег', &:event_name
         row :date
         row(:description) { |a| sanitized_text a.description }
-        row :correct?
+        row(:correct?) { |a| a.results.exists? && a.correct? }
         if activity.doubled_results.exists?
           row('Участники с дублями') do |a|
             Athlete.where(id: a.doubled_results.select(:athlete_id)).pluck(:name).join(', ')

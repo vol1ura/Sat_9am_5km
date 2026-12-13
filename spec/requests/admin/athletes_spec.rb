@@ -46,6 +46,16 @@ RSpec.describe '/admin/athletes' do
     it 'renders a successful response' do
       expect(response).to be_successful
     end
+
+    it 'keeps the activity links and explains empty sections' do
+      expect(response.body).to include(
+        results_admin_athlete_path(athlete),
+        volunteering_admin_athlete_path(athlete),
+        trophies_admin_athlete_path(athlete),
+        'Совпадений по имени нет.',
+        'Нет предстоящих волонтёрств.',
+      )
+    end
   end
 
   describe 'GET /admin/athletes/1/results' do
@@ -71,13 +81,17 @@ RSpec.describe '/admin/athletes' do
   end
 
   describe 'GET /admin/athletes/1/trophies' do
-    let(:trophy) { create(:trophy) }
+    let(:badge) { create(:badge, :funrun) }
+    let(:trophy) { create(:trophy, badge:, date: 1.week.ago.to_date) }
 
     before { create(:permission, user: user, action: 'manage', subject_class: 'Athlete') }
 
-    it 'renders a successful response' do
+    it 'renders the date the athlete received the award, not the badge date' do
       get trophies_admin_athlete_url(trophy.athlete)
       expect(response).to be_successful
+      format = ActiveAdmin.application.localize_format
+      expect(response.body).to include(I18n.l(trophy.date, format:))
+      expect(response.body).not_to include(I18n.l(badge.received_date, format:))
     end
   end
 

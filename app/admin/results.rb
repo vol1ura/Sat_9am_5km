@@ -21,11 +21,7 @@ ActiveAdmin.register Result do
     selectable_column
     column :position
     column :athlete do |result|
-      if result.athlete
-        external_link_to result.athlete.name.presence || t('common.without_name'), admin_athlete_path(result.athlete)
-      else
-        external_link_to t('common.without_token'), new_admin_athlete_path(result_id: result.id)
-      end
+      render partial: 'admin/results/athlete_link', locals: { result: }
     end
     column :total_time do |result|
       external_link_to result.time_string, edit_admin_activity_result_path(result.activity, result)
@@ -59,15 +55,15 @@ ActiveAdmin.register Result do
           method: :delete,
           data: { confirm: 'Удалить участника со сдвигом?' },
         )
-        if result.athlete_id
-          item(
-            'Обнулить 🏃',
-            reset_athlete_admin_activity_result_path(activity, result),
-            remote: true,
-            method: :put,
-            data: { confirm: 'Сбросить участника на Неизвестного?' },
-          )
-        end
+        item(
+          'Обнулить 🏃',
+          reset_athlete_admin_activity_result_path(activity, result),
+          remote: true,
+          method: :put,
+          hidden: result.athlete_id.nil?,
+          class: 'result-reset-athlete',
+          data: { confirm: 'Сбросить участника на Неизвестного?' },
+        )
         item(
           'Добавить 🔝',
           insert_above_admin_activity_result_path(activity, result),

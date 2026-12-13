@@ -1,3 +1,7 @@
 <% @results.each do |result| %>
-  document.querySelector('#<%= dom_id result %> .col-total_time').innerText = '<%= result.time_string %>';
+  {
+    const row = document.getElementById('<%= dom_id result %>');
+    row.querySelector('.col-total_time a').textContent = '<%= result.time_string %>';
+    row.classList.toggle('athlete-error', <%= !result.correct? %>);
+  }
 <% end %>

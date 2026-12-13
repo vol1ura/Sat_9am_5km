@@ -231,6 +231,7 @@ sr:
           minute_bingo: minutni bingo
       trophy:
         athlete: sportista
+        athlete_id: sportista
         date: datum prijema
         info: dod. informacije
         updated_at: ažuriran

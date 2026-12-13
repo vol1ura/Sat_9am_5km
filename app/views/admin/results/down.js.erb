@@ -1,8 +1,2 @@
-$row1 = document.getElementById('<%= dom_id resource %>');
-$row2 = document.getElementById('<%= dom_id @next_result %>');
-
-athlete1 = $row1.querySelector('.col-athlete').innerHTML;
-athlete2 = $row2.querySelector('.col-athlete').innerHTML;
-
-$row1.querySelector('.col-athlete').innerHTML = athlete2;
-$row2.querySelector('.col-athlete').innerHTML = athlete1;
+<%= render 'admin/results/refresh_athlete', result: resource %>
+<%= render 'admin/results/refresh_athlete', result: @next_result %>

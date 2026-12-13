@@ -1,0 +1,5 @@
+<% if result.athlete %>
+  <%= external_link_to result.athlete.name.presence || t('common.without_name'), admin_athlete_path(result.athlete) %>
+<% else %>
+  <%= external_link_to t('common.without_token'), new_admin_athlete_path(result_id: result.id) %>
+<% end %>

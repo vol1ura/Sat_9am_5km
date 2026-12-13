@@ -102,7 +102,23 @@ RSpec.describe '/admin/activities' do
       expect(response).to redirect_to admin_activity_url(activity)
     end
 
+    it 'does not offer publication for an empty protocol' do
+      get admin_activity_url(activity)
+
+      expect(response).to be_successful
+      expect(response.body).not_to include(publish_admin_activity_path(activity))
+    end
+
     context 'with results' do
+      it 'offers publication for a valid protocol' do
+        create(:result, activity:, position: 1)
+
+        get admin_activity_url(activity)
+
+        expect(response).to be_successful
+        expect(response.body).to include(publish_admin_activity_path(activity))
+      end
+
       it 'publishes protocol and redirects to resource' do
         [1, 2].each { |position| create(:result, activity:, position:) }
         patch publish_admin_activity_url(activity)

@@ -1,56 +1,94 @@
 # frozen_string_literal: true
 
-attributes_table_for athlete do
-  row :id
-  row :parkrun_code
-  row :fiveverst_code
-  row :runpark_code
-  row :parkzhrun_code
-  row(:gender) { |a| human_gender a.gender }
-  row :club
-  row :event
-  if current_user.admin?
-    row :user
-  else
-    row(:registered) { |a| a.user_id.present? }
+columns do
+  column do
+    panel 'Профиль' do
+      attributes_table_for athlete do
+        row :name
+        row :id
+        row(:gender) { |a| human_gender a.gender }
+        row :club
+        row :event
+        if current_user.admin?
+          row :user
+        else
+          row(:registered) { |a| a.user_id.present? }
+        end
+        row(:profile) { |a| link_to 'Открыть профиль', athlete_url(a) }
+      end
+    end
   end
-  row(:id_info) { |a| athlete_code_id a }
-  row(:profile) { |a| link_to athlete_url(a), a }
-  row(:results) { |a| link_to "смотреть таблицу (всего #{a.results.size} в т.ч. неопуб.)", results_admin_athlete_path(a) }
-  row(:volunteering) { |a| link_to "смотреть таблицу (всего #{a.volunteering.size})", volunteering_admin_athlete_path(a) }
-  row(:trophies) { |a| link_to "смотреть таблицу (всего #{a.trophies.size})", trophies_admin_athlete_path(a) }
+
+  column do
+    panel 'Участие' do
+      attributes_table_for athlete do
+        row(:results) do |a|
+          link_to "Все результаты (#{a.results.size}, включая неопубликованные)", results_admin_athlete_path(a)
+        end
+        row(:volunteering) do |a|
+          link_to "Все волонтёрства (#{a.volunteering.size})", volunteering_admin_athlete_path(a)
+        end
+        row(:trophies) { |a| link_to "Все награды (#{a.trophies.size})", trophies_admin_athlete_path(a) }
+      end
+    end
+  end
 end
 
-panel 'Двойники по имени. ВНИМАНИЕ! Это могут быть разные люди!' do
+columns do
+  column do
+    panel 'Номера участника' do
+      attributes_table_for athlete do
+        row :parkrun_code if athlete.parkrun_code
+        row :fiveverst_code if athlete.fiveverst_code
+        row :runpark_code if athlete.runpark_code
+        row :parkzhrun_code if athlete.parkzhrun_code
+        row(:id_info) { |a| athlete_code_id a }
+      end
+    end
+  end
+
+  column do
+    panel 'Предстоящие волонтёрства' do
+      dataset =
+        athlete
+          .volunteering
+          .includes(activity: :event)
+          .where(activity: { date: Date.current.. })
+          .rewhere(activity: { published: false })
+          .reorder(:date)
+      if dataset.empty?
+        div 'Нет предстоящих волонтёрств.'
+      else
+        table_for dataset do
+          column('Забег') { |v| link_to human_activity_name(v.activity), admin_activity_path(v.activity) }
+          column('Роль') { |v| human_volunteer_role v.role }
+        end
+      end
+    end
+  end
+end
+
+panel 'Двойники по имени' do
   dataset =
     Athlete
       .includes(:club, :event)
       .where(id: Athletes::DuplicatesService.call(name: athlete.name))
       .excluding(athlete)
       .limit(20)
-  table_for dataset do
-    column :id
-    column(:registered) { |a| a.user_id.present? }
-    column(:name) { |a| link_to a.name, admin_athlete_path(a) }
-    column :club
-    column :event
-    column :parkrun_code
-    column :fiveverst_code
-    column :runpark_code
-  end
-end
-
-panel 'Предстоящие волонтёрства' do
-  dataset =
-    athlete
-      .volunteering
-      .includes(activity: :event)
-      .where(activity: { date: Date.current.. })
-      .rewhere(activity: { published: false })
-      .reorder(:date)
-  table_for dataset do
-    column('Забег') { |v| link_to human_activity_name(v.activity), admin_activity_path(v.activity) }
-    column('Роль') { |v| human_volunteer_role v.role }
+  if dataset.empty?
+    div 'Совпадений по имени нет.'
+  else
+    para 'Это могут быть разные люди.', class: 'warning-box'
+    table_for dataset do
+      column :id
+      column(:registered) { |a| a.user_id.present? }
+      column(:name) { |a| link_to a.name, admin_athlete_path(a) }
+      column :club
+      column :event
+      column :parkrun_code
+      column :fiveverst_code
+      column :runpark_code
+    end
   end
 end
 

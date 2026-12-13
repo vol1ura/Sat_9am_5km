@@ -25,14 +25,14 @@ ActiveAdmin.register Trophy do
     f.inputs do
       f.input :badge_id, as: :hidden
       f.input :athlete_id, label: 'ID участника в базе'
-      li do
-        f.label :date
-        f.date_field(
-          :date,
-          value: f.object.date || resource.badge.received_date,
-          max: 2.days.from_now,
-        )
-      end
+      f.input(
+        :date,
+        as: :date_picker,
+        input_html: {
+          value: (f.object.date || resource.badge.received_date)&.to_date&.iso8601,
+          max: 2.days.from_now.to_date.iso8601,
+        },
+      )
     end
     f.actions
   end

@@ -1,8 +1,12 @@
 # frozen_string_literal: true
 
-table_for results do
-  column('Забег') { |r| link_to human_activity_name(r.activity), admin_activity_path(r.activity) }
-  column :position
-  column :time_string
-  column('Опубликован?') { |r| r.activity.published }
+if results.empty?
+  para 'Результатов пока нет.'
+else
+  table_for results do
+    column('Забег') { |r| link_to human_activity_name(r.activity), admin_activity_path(r.activity) }
+    column :position
+    column :time_string
+    column('Опубликован?') { |r| r.activity.published }
+  end
 end
