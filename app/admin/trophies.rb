@@ -29,8 +29,8 @@ ActiveAdmin.register Trophy do
         :date,
         as: :date_picker,
         input_html: {
-          value: (f.object.date || resource.badge.received_date)&.iso8601,
-          max: 2.days.from_now.to_date.iso8601,
+          value: f.object.date || resource.badge.received_date,
+          max: 2.days.from_now.to_date,
         },
       )
     end

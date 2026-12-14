@@ -43,11 +43,8 @@ RSpec.describe '/admin/athletes' do
       get admin_athlete_url(athlete)
     end
 
-    it 'renders a successful response' do
+    it 'renders the activity links and explains empty sections' do
       expect(response).to be_successful
-    end
-
-    it 'keeps the activity links and explains empty sections' do
       expect(response.body).to include(
         results_admin_athlete_path(athlete),
         volunteering_admin_athlete_path(athlete),
