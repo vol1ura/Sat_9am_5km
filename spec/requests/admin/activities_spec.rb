@@ -151,10 +151,11 @@ RSpec.describe '/admin/activities' do
       expect(response).to redirect_to admin_activity_url(activity)
     end
 
-    it 'does not offer publication for an empty protocol' do
+    it 'does not mark an empty protocol invalid or offer publication' do
       get admin_activity_url(activity)
 
       expect(response).to be_successful
+      expect(response.parsed_body.at_css('.row-correct .status_tag.yes')).to be_present
       expect(response.body).not_to include(publish_admin_activity_path(activity))
     end
 
