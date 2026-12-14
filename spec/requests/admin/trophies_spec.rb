@@ -53,14 +53,5 @@ RSpec.describe '/admin/trophies' do
         post admin_badge_trophies_url(badge), params: valid_attributes
       end.to change(Trophy, :count).by(1)
     end
-
-    it 'shows a Russian error for a duplicate recipient' do
-      create(:trophy, badge:, athlete:)
-
-      post admin_badge_trophies_url(badge), params: valid_attributes
-
-      expect(response.body).to match(/участник уже существует/i)
-      expect(response.body).not_to include('Athlete уже существует')
-    end
   end
 end

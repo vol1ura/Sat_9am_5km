@@ -44,7 +44,7 @@ ActiveAdmin.register Event do
       row :town
       row :place
       row :place_description
-      row(:coordinates) { |e| [e.latitude, e.longitude].compact.join(', ').presence }
+      row(:coordinates) { |e| "#{e.latitude},#{e.longitude}" }
       row :timezone
       row(:route_map) do |e|
         if e.route_map.attached?

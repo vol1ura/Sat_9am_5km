@@ -229,7 +229,6 @@ ru:
           minute_bingo: минута бинго
       trophy:
         athlete: участник
-        athlete_id: участник
         date: дата получения
         info: доп.информация
         updated_at: обновлён
