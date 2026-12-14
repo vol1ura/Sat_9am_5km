@@ -30,7 +30,7 @@ RSpec.describe '/admin/activities' do
       expect(actions.css('a').pluck('href')).not_to include(
         admin_activity_results_path(activity), admin_activity_volunteers_path(activity), edit_admin_activity_path(activity),
       )
-      expect(actions.at_css('.activity-publish a, .activity-delete a')).to be_nil
+      expect(actions.at_css('.activity-publish a, a[data-method="delete"]')).to be_nil
     end
 
     context 'with management access' do
@@ -54,7 +54,7 @@ RSpec.describe '/admin/activities' do
         expect(actions.at_css('.activity-publish a').to_h).to include(
           'href' => publish_admin_activity_path(activity), 'data-method' => 'patch', 'data-confirm' => be_present,
         )
-        expect(actions.at_css('.activity-delete a').to_h).to include(
+        expect(actions.at_css('a[data-method="delete"]').to_h).to include(
           'href' => admin_activity_path(activity), 'data-method' => 'delete', 'data-confirm' => be_present,
         )
       end
@@ -66,7 +66,7 @@ RSpec.describe '/admin/activities' do
 
         actions = response.parsed_body.at_css('#titlebar_right')
         expect(actions.at_css('.activity-publish')).to be_nil
-        expect(actions.at_css('.activity-delete a')['data-method']).to eq('delete')
+        expect(actions.at_css('a[data-method="delete"]').to_h).to include('href' => admin_activity_path(activity))
       end
     end
   end
@@ -87,7 +87,7 @@ RSpec.describe '/admin/activities' do
       expect(links.first(2).pluck('href')).to eq(
         [admin_activity_results_path(activity), admin_activity_volunteers_path(activity)],
       )
-      expect(actions.at_css('.activity-publish a, .activity-delete a')).to be_nil
+      expect(actions.at_css('.activity-publish a, a[data-method="delete"]')).to be_nil
     end
   end
 

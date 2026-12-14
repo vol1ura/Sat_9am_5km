@@ -58,8 +58,6 @@ ActiveAdmin.register Activity do
     flash[:error] = t '.bad_files'
   end
 
-  config.remove_action_item :destroy
-
   action_item :results, only: %i[show edit], priority: 1, if: proc { resource.token.nil? && can?(:update, resource) } do
     link_to 'Редактор результатов', admin_activity_results_path(resource)
   end
@@ -87,14 +85,6 @@ ActiveAdmin.register Activity do
       method: :patch,
       data: { confirm: t('admin.activities.publish.confirm') },
     )
-  end
-
-  action_item :destroy, only: :show, priority: 13, class: 'activity-delete', if: proc {
-    controller.action_methods.include?('destroy') && authorized?(ActiveAdmin::Auth::DESTROY, resource)
-  } do
-    localizer = ActiveAdmin::Localizers.resource(active_admin_config)
-    link_to localizer.t(:delete_model), resource_path(resource), method: :delete,
-                                                                 data: { confirm: localizer.t(:delete_confirmation) }
   end
 
   member_action :publish, method: :patch do

@@ -218,15 +218,6 @@ body.admin_activities.show #main_content > .panel > .panel_contents {
   overflow-x: auto;
 }
 
-body.admin_activities.show #title_bar #titlebar_right .activity-delete a {
-  @include tertiary-button(#555);
-  text-decoration: underline;
-
-  &:focus-visible {
-    outline: 2px solid currentColor;
-  }
-}
-
 @media (min-width: $lg-width) {
   body.admin_activities.show #title_bar {
     align-items: start;
@@ -257,11 +248,6 @@ body.admin_activities.show #title_bar #titlebar_right .activity-delete a {
     .activity-publish {
       border-inline-start: 1px solid $border-color;
       padding-inline-start: 0.75rem;
-    }
-
-    .activity-delete {
-      flex-basis: 100%;
-      text-align: end;
     }
   }
 }
