@@ -85,6 +85,21 @@ document.addEventListener('DOMContentLoaded', () => {
     update();
   });
 
+  // Chromium can focus Quill on a blank-area tap without moving the caret from the previous field.
+  document.addEventListener('click', (event) => {
+    const editor = event.target;
+    if (!event.sourceCapabilities?.firesTouchEvents || !editor.matches?.('.ql-editor[contenteditable="true"]')) return;
+
+    const selection = document.getSelection();
+    if (!selection || editor.contains(selection.anchorNode)) return;
+
+    const range = document.createRange();
+    range.selectNodeContents(editor.lastElementChild || editor);
+    range.collapse(false);
+    selection.removeAllRanges();
+    selection.addRange(range);
+  });
+
   // The native row menu otherwise wraps into a narrow, scrolling table cell.
   const resultMenus = document.querySelectorAll('#index_table_results .dropdown_menu');
   if (!resultMenus.length) return;

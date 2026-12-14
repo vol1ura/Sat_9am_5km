@@ -189,6 +189,15 @@ body.index #sidebar.s95-arctic-sidebar {
   }
 }
 
+// The date picker is attached to the document, outside the fixed filter panel.
+body.index #ui-datepicker-div {
+  z-index: 6 !important;
+}
+
+#filters_sidebar_section .select2-container {
+  max-width: 100%;
+}
+
 // Arctic's table selection cells must participate in the table layout.
 body.index table.index_table .resource_selection_toggle_cell,
 body.index table.index_table .resource_selection_cell {
