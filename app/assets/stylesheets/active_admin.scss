@@ -186,16 +186,6 @@ body.index #sidebar.s95-arctic-sidebar {
         }
       }
     }
-
-    .paginated_collection_contents {
-      max-height: calc(100dvh - 15rem);
-    }
-
-    #index_table_results thead {
-      position: sticky;
-      top: -1px;
-      z-index: 1;
-    }
   }
 }
 
@@ -264,39 +254,6 @@ body.admin_activities.show #title_bar #titlebar_right .activity-delete a {
       flex-basis: 100%;
       text-align: end;
     }
-  }
-}
-
-@media (max-width: 991.98px) {
-  .s95-athlete-quick-search-item {
-    display: none;
-  }
-}
-
-.s95-athlete-quick-search {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-
-  > div {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-  }
-
-  #athlete_quick_name {
-    width: 9rem;
-  }
-
-  #athlete_quick_id {
-    width: 4rem;
-  }
-
-  input[type="submit"] {
-    width: auto;
-    min-height: 2rem;
-    padding-inline: 0.625rem;
   }
 }
 

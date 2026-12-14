@@ -32,39 +32,6 @@ RSpec.describe '/admin/athletes' do
     end
   end
 
-  describe 'GET /admin/athletes with quick search' do
-    let(:registered) { create(:athlete, user: user, name: 'Иван ЗАРЕГИСТРИРОВАННЫЙ') }
-    let!(:unregistered) { create(:athlete, name: 'Иван ГОСТЬ') }
-
-    it 'keeps the active scope for name searches' do
-      registered
-      get admin_athletes_url, params: { scope: 'registered', q: { name_i_cont: 'иван' } }
-
-      expect(response.body).to include registered.name
-      expect(response.body).not_to include unregistered.name
-    end
-
-    it 'finds an exact internal ID' do
-      get admin_athletes_url, params: { q: { id_eq: registered.id } }
-
-      expect(response.body).to include registered.name
-      expect(response.body).not_to include unregistered.name
-    end
-
-    it 'renders a GET form that preserves scope and advanced filters, but resets pagination' do
-      get admin_athletes_url, params: {
-        scope: 'registered', page: '2', q: { name_i_cont: 'иван', name_i_start: 'ива', gender_eq: 'male' }
-      }
-      form = response.parsed_body.at_css('form.s95-athlete-quick-search')
-
-      expect(form.attributes.values_at('action', 'method').map(&:value)).to eq [admin_athletes_path, 'get']
-      expect(form.at_css('input[name="q[name_i_cont]"]')['value']).to eq 'иван'
-      expect(form.at_css('input[name="q[id_eq]"]')).to be_present
-      expect(form.css('input[type="hidden"]').map { |input| [input['name'], input['value']] })
-        .to contain_exactly(%w[scope registered], ['q[gender_eq]', 'male'])
-    end
-  end
-
   describe 'GET /admin/athletes/1' do
     let(:athlete) { create(:athlete) }
 

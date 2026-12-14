@@ -71,13 +71,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const update = () => {
       const needsScroll = container.scrollWidth > container.clientWidth + 2;
       hint.hidden = !needsScroll;
-      const scrollsVertically = table.id === 'index_table_results' &&
-        container.scrollHeight > container.clientHeight + 2;
-      if (needsScroll || scrollsVertically) container.tabIndex = 0;
-      else container.removeAttribute('tabindex');
-
-      if (needsScroll) container.setAttribute('aria-describedby', hint.id);
-      else container.removeAttribute('aria-describedby');
+      if (needsScroll) {
+        container.tabIndex = 0;
+        container.setAttribute('aria-describedby', hint.id);
+      } else {
+        container.removeAttribute('tabindex');
+        container.removeAttribute('aria-describedby');
+      }
     };
     const observer = new ResizeObserver(update);
     observer.observe(container);
