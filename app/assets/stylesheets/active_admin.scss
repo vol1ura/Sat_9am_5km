@@ -144,6 +144,61 @@ body.index #sidebar.s95-arctic-sidebar {
   }
 }
 
+// On wide screens, keep protocol help next to the table instead of in a drawer.
+@media (min-width: 1280px) {
+  body.admin_results.index #active_admin_content.with_sidebar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    align-items: start;
+    gap: 1rem;
+
+    &::before,
+    &::after {
+      display: none;
+    }
+
+    #main_content {
+      margin-inline-end: 0;
+    }
+
+    #sidebar.s95-arctic-sidebar {
+      position: sticky;
+      inset: 4.5rem auto auto;
+      width: auto;
+      max-height: calc(100dvh - 5.5rem);
+      overflow: auto;
+
+      &::before,
+      .s95-arctic-trigger {
+        display: none;
+      }
+
+      .sidebar_section {
+        visibility: visible;
+        max-height: none;
+        overflow: visible;
+        padding: 0.75rem 1rem;
+        font-size: 0.875rem;
+        line-height: 1.4;
+
+        li + li {
+          margin-top: 0.375rem;
+        }
+      }
+    }
+
+    .paginated_collection_contents {
+      max-height: calc(100dvh - 15rem);
+    }
+
+    #index_table_results thead {
+      position: sticky;
+      top: -1px;
+      z-index: 1;
+    }
+  }
+}
+
 // Arctic's table selection cells must participate in the table layout.
 body.index table.index_table .resource_selection_toggle_cell,
 body.index table.index_table .resource_selection_cell {
@@ -164,9 +219,85 @@ body.admin_activities.show #main_content > .panel > .panel_contents {
   overflow-x: auto;
 }
 
-// On Arctic these pre-existing inline colors sit on a blue button.
-body.admin_activities #titlebar_right .action_item a:is([href$="/publish"], [href$="/toggle_mode"]) {
-  color: #fff !important;
+body.admin_activities.show #title_bar #titlebar_right .activity-delete a {
+  @include tertiary-button(#555);
+  text-decoration: underline;
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+  }
+}
+
+@media (min-width: $lg-width) {
+  body.admin_activities.show #title_bar {
+    align-items: start;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: minmax(max-content, 1fr) auto;
+
+    &::before,
+    &::after {
+      content: none;
+    }
+
+    #page_title {
+      display: block;
+      font-size: 1.75rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    #titlebar_right .action_items {
+      align-items: center;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem 0.5rem;
+      justify-content: flex-end;
+    }
+
+    .activity-publish {
+      border-inline-start: 1px solid $border-color;
+      padding-inline-start: 0.75rem;
+    }
+
+    .activity-delete {
+      flex-basis: 100%;
+      text-align: end;
+    }
+  }
+}
+
+@media (max-width: 991.98px) {
+  .s95-athlete-quick-search-item {
+    display: none;
+  }
+}
+
+.s95-athlete-quick-search {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+
+  > div {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  #athlete_quick_name {
+    width: 9rem;
+  }
+
+  #athlete_quick_id {
+    width: 4rem;
+  }
+
+  input[type="submit"] {
+    width: auto;
+    min-height: 2rem;
+    padding-inline: 0.625rem;
+  }
 }
 
 // Keep existing result actions outside the scrolling table, not in the last cell.

@@ -26,6 +26,48 @@ RSpec.describe '/admin/activities' do
       activity = create(:activity, published: false, event: event)
       get admin_activity_url(activity)
       expect(response).to be_successful
+      actions = response.parsed_body.at_css('#titlebar_right')
+      expect(actions.css('a').pluck('href')).not_to include(
+        admin_activity_results_path(activity), admin_activity_volunteers_path(activity), edit_admin_activity_path(activity),
+      )
+      expect(actions.at_css('.activity-publish a, .activity-delete a')).to be_nil
+    end
+
+    context 'with management access' do
+      let(:user) { create(:user, :admin) }
+      let(:activity) { create(:activity, published: false, event: event) }
+
+      it 'puts results and volunteering before the other actions' do
+        get admin_activity_url(activity)
+
+        actions = response.parsed_body.at_css('#titlebar_right')
+        expect(actions.css('a').first(2).pluck('href')).to eq(
+          [admin_activity_results_path(activity), admin_activity_volunteers_path(activity)],
+        )
+      end
+
+      it 'keeps confirmation on publication and deletion' do
+        create(:result, activity: activity, position: 1)
+        get admin_activity_url(activity)
+
+        actions = response.parsed_body.at_css('#titlebar_right')
+        expect(actions.at_css('.activity-publish a').to_h).to include(
+          'href' => publish_admin_activity_path(activity), 'data-method' => 'patch', 'data-confirm' => be_present,
+        )
+        expect(actions.at_css('.activity-delete a').to_h).to include(
+          'href' => admin_activity_path(activity), 'data-method' => 'delete', 'data-confirm' => be_present,
+        )
+      end
+
+      it 'keeps the existing deletion action but hides publication for a published race' do
+        activity.update!(published: true)
+
+        get admin_activity_url(activity)
+
+        actions = response.parsed_body.at_css('#titlebar_right')
+        expect(actions.at_css('.activity-publish')).to be_nil
+        expect(actions.at_css('.activity-delete a')['data-method']).to eq('delete')
+      end
     end
   end
 
@@ -39,6 +81,13 @@ RSpec.describe '/admin/activities' do
       activity = create(:activity, published: false, event: event)
       get edit_admin_activity_url(activity)
       expect(response).to be_successful
+
+      actions = response.parsed_body.at_css('#titlebar_right')
+      links = actions.css('a')
+      expect(links.first(2).pluck('href')).to eq(
+        [admin_activity_results_path(activity), admin_activity_volunteers_path(activity)],
+      )
+      expect(actions.at_css('.activity-publish a, .activity-delete a')).to be_nil
     end
   end
 

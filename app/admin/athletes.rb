@@ -23,6 +23,10 @@ ActiveAdmin.register Athlete do
   filter :created_at
   filter :updated_at
 
+  action_item :quick_search, only: :index, priority: 5, class: 's95-athlete-quick-search-item' do
+    render 'admin/athletes/quick_search'
+  end
+
   index download_links: false do
     selectable_column
     column :name
