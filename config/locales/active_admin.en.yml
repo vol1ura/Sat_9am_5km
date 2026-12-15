@@ -116,9 +116,9 @@ en:
        title: Operations
        items:
         - 'Delete - will delete the entire row without recalculating positions (numbering will remain).'
-        - 'Delete 🆙 — removes the entire row and renumbers places.'
-        - 'Delete 🕑 — shifts only times up. The last participant is left without a time.'
-        - 'Delete 🏃 — shifts only participants up. Times and places stay unchanged.'
+        - 'Delete 🆙 - will delete the row with recalculation of subsequent positions (will shift up by one).'
+        - 'Delete 🕑 - deletes time in the row, replacing it and all subsequent times with time from the next row. The last participant will be left without a result.'
+        - 'Delete 🏃 - deletes participant in the row, replacing them and all subsequent participants with participant from the next row. That is, all participants will shift by 1 position starting from the deleted participant.'
         - 'Reset 🏃 - resets participant. Protocol will show Unknown.'
         - 'Add 🔝 - inserts a new result before the selected row.'
       batch_actions:

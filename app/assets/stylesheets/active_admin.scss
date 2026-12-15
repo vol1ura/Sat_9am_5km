@@ -286,9 +286,6 @@ body.admin_activities.show #main_content > .panel > .panel_contents {
     display: block;
     padding: 0.375rem 0.625rem;
   }
-  .dropdown_menu_list li:has(> .result-reset-athlete[hidden]) {
-    display: none;
-  }
 }
 
 @media (max-width: 575.98px) {
@@ -448,9 +445,4 @@ body.admin_utilities #main_content form input[type="submit"] {
 
 .s95-audit-table {
   overflow-x: auto;
-
-  .audit-changes {
-    min-width: 15rem;
-    overflow-wrap: anywhere;
-  }
 }

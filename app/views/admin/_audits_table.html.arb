@@ -2,27 +2,11 @@
 
 div class: 's95-audit-table' do
   table_for object.own_and_associated_audits.includes(:user, auditable: :athlete).reorder(created_at: :desc) do
-    column('Запись', &:auditable)
-    column('Действие') do |audit|
-      { 'create' => 'Создание', 'update' => 'Правка', 'destroy' => 'Удаление' }.fetch(audit.action, audit.action)
-    end
-    column('Изменения', class: 'audit-changes') do |audit|
-      model = audit.auditable_type.to_s.underscore
-      ul do
-        (audit.audited_changes || {}).each do |attribute, change|
-          fallback = attribute.to_s.humanize
-          label = I18n.t("activerecord.attributes.#{model}.#{attribute}", default: fallback)
-          label = fallback unless label.is_a?(String)
-          values = audit.action == 'update' && change.is_a?(Array) ? change : [change]
-          li do
-            strong "#{label}: "
-            text_node values.map { |value| value.nil? ? '—' : value.to_s }.join(' → ')
-          end
-        end
-      end
-    end
-    column('Версия', &:version)
-    column('Кто изменил') { |a| link_to a.user.full_name, admin_user_path(a.user) if a.user }
-    column('Когда', &:created_at)
+    column :auditable
+    column :action
+    column :audited_changes
+    column :version
+    column(:user) { |a| link_to a.user.full_name, admin_user_path(a.user) if a.user }
+    column :created_at
   end
 end
