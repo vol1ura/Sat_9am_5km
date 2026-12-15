@@ -1494,3 +1494,10 @@ sr:
       instructions: "Unesite ovaj kod u aplikaciju:"
       expires: "Kod važi %{minutes} minuta."
       ignore: Ako niste zatražili kod, zanemarite ovu poruku.
+  telegram_verification_mailer:
+    verification_code:
+      subject: Kod za povezivanje Telegrama sa profilom S95
+      greeting: "Zdravo, %{name}!"
+      instructions: "Unesite ovaj kod u Telegram bota da biste ga povezali sa profilom S95:"
+      expires: "Kod važi %{minutes} minuta."
+      ignore: Ako niste zatražili povezivanje Telegrama, zanemarite ovu poruku.

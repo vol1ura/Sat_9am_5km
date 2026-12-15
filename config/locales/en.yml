@@ -1451,3 +1451,10 @@ en:
       instructions: "Enter this code in the app:"
       expires: "The code is valid for %{minutes} minutes."
       ignore: If you did not request this code, please ignore this email.
+  telegram_verification_mailer:
+    verification_code:
+      subject: Your S95 Telegram linking code
+      greeting: "Hello, %{name}!"
+      instructions: "Enter this code in the Telegram bot to link it to your S95 profile:"
+      expires: "The code is valid for %{minutes} minutes."
+      ignore: If you did not request Telegram linking, please ignore this email.

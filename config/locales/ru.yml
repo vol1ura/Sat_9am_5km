@@ -1505,3 +1505,10 @@ ru:
       instructions: "Введите этот код в приложении:"
       expires: "Код действует %{minutes} минут."
       ignore: Если вы не запрашивали код, просто проигнорируйте это письмо.
+  telegram_verification_mailer:
+    verification_code:
+      subject: Код привязки Telegram к профилю С95
+      greeting: "Здравствуйте, %{name}!"
+      instructions: "Введите этот код в Telegram-боте, чтобы привязать его к профилю С95:"
+      expires: "Код действует %{minutes} минут."
+      ignore: Если вы не запрашивали привязку Telegram, просто проигнорируйте это письмо.

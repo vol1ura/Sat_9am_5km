@@ -110,6 +110,7 @@ Rails.application.routes.draw do
     namespace :internal do
       resource :user, only: [] do
         post :auth_link, on: :member
+        post :telegram_verification_code, on: :member
       end
       resource :athlete, only: :update
     end
