@@ -198,13 +198,6 @@ body.index #ui-datepicker-div {
   z-index: 6 !important;
 }
 
-body.admin_activities:is(.new, .edit) #ui-datepicker-div .ui-datepicker-calendar a {
-  display: grid;
-  min-width: 1.75rem;
-  min-height: 1.75rem;
-  place-items: center;
-}
-
 #filters_sidebar_section .select2-container {
   max-width: 100%;
 }

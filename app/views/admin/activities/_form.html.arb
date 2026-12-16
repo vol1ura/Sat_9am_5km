@@ -10,24 +10,14 @@ active_admin_form_for [:admin, resource] do |f|
   end
 
   f.inputs 'Сведения о забеге' do
-    input(
-      :date,
-      as: :string,
-      input_html: {
-        class: 'datepicker',
-        inputmode: 'none',
+    li do
+      f.label :date
+      f.date_field(
+        :date,
+        value: f.object.date,
         disabled: resource.published || resource.results.exists?,
-        data: {
-          datepicker_options: {
-            dayNamesMin: I18n.t('date.abbr_day_names'),
-            monthNames: I18n.t('date.month_names').drop(1),
-            firstDay: 1,
-            prevText: I18n.t('active_admin.previous'),
-            nextText: I18n.t('active_admin.next'),
-          },
-        },
-      },
-    )
+      )
+    end
     input(
       :description,
       as: :quill_editor,

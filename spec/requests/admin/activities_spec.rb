@@ -90,12 +90,12 @@ RSpec.describe '/admin/activities' do
       expect(actions.at_css('.activity-publish a, a[data-method="delete"]')).to be_nil
     end
 
-    it 'shows the calendar with the current date for a race without results' do
+    it 'shows a native date input with the current date for a race without results' do
       activity = create(:activity, published: false, event: event)
 
       get edit_admin_activity_url(activity)
 
-      date_input = response.parsed_body.at_css('#activity_date.datepicker:not([disabled])')
+      date_input = response.parsed_body.at_css('#activity_date[type="date"]:not([disabled])')
       expect(date_input.to_h).to include('value' => activity.date.to_s)
     end
 

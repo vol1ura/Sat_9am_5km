@@ -85,12 +85,6 @@ document.addEventListener('DOMContentLoaded', () => {
     update();
   });
 
-  // Escape closes the picker without blurring the field; a tap must still reopen it.
-  document.querySelector('#activity_date.datepicker:enabled')?.addEventListener('click', (event) => {
-    const field = event.currentTarget;
-    if (field.classList.contains('hasDatepicker')) window.jQuery(field).datepicker('show');
-  });
-
   // Chromium can focus Quill on a blank-area tap without moving the caret from the previous field.
   document.addEventListener('click', (event) => {
     const editor = event.target;
