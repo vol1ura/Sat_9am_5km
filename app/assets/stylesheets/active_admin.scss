@@ -12,6 +12,9 @@ $button-primary-color: $link-primary-color;
 @import "activeadmin/quill_editor_input";
 @import "active_admin/searchable_select";
 
+$admin-sidebar-top: 4.5rem;
+$protocol-sidebar-min-width: 1280px;
+
 .suggestions {
   position: absolute;
   cursor: pointer;
@@ -108,15 +111,15 @@ input[type="date"] {
   width: 44px;
 }
 
-@media (min-width: 992px) {
+@media (min-width: $lg-width) {
   #utility_nav .s95-arctic-trigger {
     display: none;
   }
 }
 
-@media (max-width: 991.98px) {
-  body.index:has(#sidebar.s95-arctic-sidebar) #titlebar_right .action_items {
-    padding-inline-end: 2rem;
+@media not all and (min-width: $lg-width) {
+  body.index:has(#sidebar.s95-arctic-sidebar > .s95-arctic-trigger) #titlebar_right .action_items {
+    padding-inline-end: $space-8;
   }
 
   #header #tabs:not(.tabs_open) {
@@ -128,7 +131,7 @@ input[type="date"] {
 }
 
 body.index #sidebar.s95-arctic-sidebar {
-  --s95-sidebar-top: 4.5rem;
+  --s95-sidebar-top: #{$admin-sidebar-top};
   top: var(--s95-sidebar-top);
   z-index: 4;
 
@@ -148,8 +151,35 @@ body.index #sidebar.s95-arctic-sidebar {
   }
 }
 
+#titlebar_right .s95-filter-toggle,
+#sidebar .s95-filter-close:not([hidden]) {
+  @include secondary-button($button-primary-color);
+  position: static;
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
+}
+
+body.index #sidebar.s95-filter-drawer {
+  &::before {
+    display: none;
+  }
+
+  .s95-filter-close:not([hidden]) {
+    display: block;
+    margin: $space-2 $space-2 0 auto;
+    min-height: $space-11;
+  }
+
+  #filters_sidebar_section {
+    max-height: calc(100dvh - var(--s95-sidebar-top) - $space-14);
+  }
+}
+
 // On wide screens, keep protocol help next to the table instead of in a drawer.
-@media (min-width: 1280px) {
+@media (min-width: $protocol-sidebar-min-width) {
   body.admin_results.index #active_admin_content.with_sidebar {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 17rem;
@@ -167,9 +197,9 @@ body.index #sidebar.s95-arctic-sidebar {
 
     #sidebar.s95-arctic-sidebar {
       position: sticky;
-      inset: 4.5rem auto auto;
+      inset: $admin-sidebar-top auto auto;
       width: auto;
-      max-height: calc(100dvh - 5.5rem);
+      max-height: calc(100dvh - $admin-sidebar-top - $space-4);
       overflow: auto;
 
       &::before,
@@ -208,6 +238,30 @@ body.index table.index_table .resource_selection_cell {
   display: table-cell;
 }
 
+body.index table.index_table .col-selectable input[type="checkbox"] {
+  -webkit-appearance: auto !important;
+  appearance: auto;
+  accent-color: $button-primary-color;
+  width: $space-4;
+  height: $space-4;
+  vertical-align: middle;
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
+body.index .table_tools .batch_actions_selector {
+  margin-bottom: $space-2;
+}
+
+body.index table.index_table :is(td.col-email, td.col-note) {
+  min-width: $space-28;
+  max-width: $space-48;
+  overflow-wrap: anywhere;
+}
+
 .s95-scroll-hint {
   margin: 0 0 0.375rem;
   font-size: 0.8125rem;
@@ -216,10 +270,6 @@ body.index table.index_table .resource_selection_cell {
 .paginated_collection_contents[tabindex="0"]:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
-}
-
-body.admin_activities.show #main_content > .panel > .panel_contents {
-  overflow-x: auto;
 }
 
 @media (min-width: $lg-width) {
@@ -281,64 +331,91 @@ body.admin_activities.show #main_content > .panel > .panel_contents {
   }
 }
 
-@media (max-width: 575.98px) {
+@media not all and (min-width: $sm-width) {
   // The floating native icon must not cover an action in a wrapped title bar.
-  body.index #sidebar.s95-arctic-sidebar {
-    --s95-sidebar-top: 10rem;
+  body.index #sidebar.s95-arctic-sidebar:not(.s95-filter-drawer) {
+    --s95-sidebar-top: #{$space-40};
   }
 
-  #titlebar_right .action_items {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+  body.index #sidebar.s95-filter-drawer {
+    --filter-drawer-width: min(#{$space-80}, calc(100vw - #{$space-4}));
+    width: var(--filter-drawer-width);
 
-    .action_item:empty {
-      display: none;
+    &:not(.sidebar_open) {
+      right: calc(-1 * var(--filter-drawer-width));
+    }
+
+    .buttons {
+      gap: $space-2;
+
+      :is(input[type="submit"], .clear_filters_btn) {
+        display: inline-flex;
+        align-items: center;
+        min-height: $space-11;
+      }
     }
   }
 
-  body.admin_activities.index .scopes .table_tools_segmented_control {
+  #title_bar {
+    #titlebar_left,
+    #titlebar_right {
+      display: block;
+      float: none;
+    }
+
+    #titlebar_right {
+      .action_items:not(:empty) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $space-2;
+        margin-top: $space-2;
+      }
+
+      .action_item:empty {
+        display: none;
+      }
+
+      :is(.action_item > a, .s95-filter-toggle) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: $space-11;
+        text-align: center;
+      }
+    }
+  }
+
+  body.index .scopes .table_tools_segmented_control {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.375rem;
+    gap: $space-2;
 
     .scope a {
       border: 1px solid $button-primary-color;
       border-radius: $border-radius;
       margin: 0;
+      min-height: $space-11;
+      display: inline-flex;
+      align-items: center;
     }
   }
 
-  body.admin_athletes.index .scopes {
-    padding-inline-end: 2.75rem;
-
-    .table_tools_segmented_control {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.375rem;
-    }
-  }
-
-  // ActiveAdmin otherwise keeps its two inline 49% columns on phones.
-  body.admin_dashboard #main_content .columns,
-  body.admin_activities.show #main_content .columns,
-  #main_content form.formtastic .columns {
+  // ActiveAdmin gives its columns inline widths, including on phones.
+  #main_content .columns {
     display: block;
 
     > .column {
       width: 100% !important;
       margin-inline: 0 !important;
     }
-  }
 
-  body.admin_dashboard #main_content .columns > .column + .column {
-    margin-top: 1rem;
+    > .column + .column {
+      margin-top: $space-4;
+    }
   }
 
   #main_content form.formtastic {
     .input:not(.boolean) > label {
-      display: block;
-      text-align: start;
       margin-bottom: 0.375rem;
     }
 
@@ -379,65 +456,65 @@ body.show #main_content .attributes_table > table {
   }
 }
 
-body.admin_athletes.show #main_content > .panel > .panel_contents {
-  overflow-x: auto;
-}
-
-$section-border-color: #b0bec9;
-$section-padding: 0.75rem;
+$section-border-color: color.mix($text-color-important, $border-color);
 
 body.logged_in #main_content {
-  > .panel,
-  .columns > .column > .panel,
-  .ui-tabs-panel > .panel {
+  .panel {
     border: 1px solid $section-border-color;
     border-radius: $border-radius;
-    padding: $section-padding;
+    padding: $space-3;
   }
 
-  > :is(.panel, .columns) + :is(.panel, .columns),
-  .column > .panel + .panel,
-  .ui-tabs-panel > .panel + .panel {
-    margin-top: 1rem;
+  :is(.panel, .columns) + :is(.panel, .columns) {
+    margin-top: $space-4;
   }
 
-  // Distinguish form groups without boxing in individual fields.
-  form.formtastic fieldset.inputs {
-    > legend:not(.label) {
+  form.formtastic {
+    fieldset.inputs > legend:not(.label) {
       border-bottom-color: $section-border-color;
     }
 
-    & + .inputs:has(> legend) {
-      margin-top: 1rem;
+    .input:not(.boolean) > label,
+    .input > fieldset.choices > legend.label {
+      display: block;
+      float: none;
+      width: auto;
+      height: auto;
+      padding-inline-end: 0;
+      text-align: start;
+    }
+
+    // Remove Arctic's label-column offset once the labels are above the controls.
+    .input.boolean,
+    .input li.choice,
+    .inline-hints,
+    label.error {
+      margin-inline-start: 0;
+    }
+
+    .input .inline-errors,
+    .actions {
+      padding-inline-start: 0;
     }
   }
-}
 
-@media (max-width: 991.98px) {
-  body.admin_activities.show #main_content .columns > .column + .column {
-    margin-top: 1rem;
+  .panel_contents:has(table) {
+    overflow-x: auto;
   }
-}
 
-@media (max-width: 575.98px) {
-  // Keep the existing horizontal room for the wide race tables.
-  body.admin_activities.show #main_content > .panel > .panel_contents {
-    margin-inline: -$section-padding;
+  table:has(> thead) {
+    border: 1px solid $section-border-color;
   }
-}
-
-body.admin_utilities #main_content .panel_contents:has(table) {
-  overflow-x: auto;
 }
 
 // Plain Rails forms in Utilities do not have Formtastic's action wrapper.
 body.admin_utilities #main_content form input[type="submit"] {
   width: auto;
-  min-height: 43px;
+  min-height: $space-11;
   max-width: 100%;
 }
 
-@media (max-width: 991.98px) {
+@media not all and (min-width: $lg-width) {
   body.admin_athletes.show #main_content > .columns {
     display: block;
 
@@ -468,125 +545,6 @@ body.admin_utilities #main_content form input[type="submit"] {
     #sidebar .sidebar_section {
       max-height: none;
       overflow: visible;
-    }
-  }
-}
-
-.s95-audit-table {
-  overflow-x: auto;
-}
-
-$data-table-border-color: color.mix($text-color-important, $border-color, 32%);
-
-#main_content table:has(> thead) {
-  border: 1px solid $data-table-border-color;
-}
-
-body.index .index_table .col-selectable input[type="checkbox"] {
-  -webkit-appearance: auto !important;
-  appearance: auto;
-  accent-color: $button-primary-color;
-  width: 18px;
-  height: 18px;
-  vertical-align: middle;
-
-  &:focus-visible {
-    outline: 2px solid $link-primary-color;
-    outline-offset: 2px;
-  }
-}
-
-body.admin_utilities #main_content .s95-stats {
-  th:not(:first-child),
-  td:not(:first-child) {
-    text-align: end;
-    font-variant-numeric: tabular-nums;
-  }
-
-  tbody tr + tr {
-    border-top: 1px solid $border-color;
-  }
-
-  table {
-    table-layout: fixed;
-    margin-bottom: 0;
-  }
-
-  @media (max-width: 575.98px) {
-    margin-inline: -0.5rem;
-    padding: 0.5rem;
-
-    table {
-      table-layout: auto;
-    }
-
-    th,
-    td {
-      padding-inline: 4px;
-    }
-  }
-}
-
-body.admin_athletes.index .table_tools .batch_actions_selector {
-  margin-bottom: 0.5rem;
-}
-
-body.admin_activities:is(.new, .create) #main_content form.formtastic {
-  .inputs > ol > li > label {
-    display: block;
-    float: none;
-    width: auto;
-    height: auto;
-    padding: 0;
-    text-align: start;
-  }
-
-  li:has(> #activity_date) {
-    margin-bottom: 1rem;
-  }
-
-  #activity_event_id {
-    min-width: 0;
-    width: min(100%, 24rem);
-  }
-
-  .actions {
-    padding-inline-start: 0;
-  }
-}
-
-body.admin_users.index {
-  #titlebar_right .s95-arctic-trigger {
-    @include secondary-button($button-primary-color);
-    position: static;
-    min-height: 36px;
-
-    &:focus-visible {
-      outline: 2px solid $link-primary-color;
-      outline-offset: 2px;
-    }
-  }
-
-  #sidebar.s95-user-filters {
-    --s95-sidebar-top: 10.5rem;
-
-    &::before {
-      display: none;
-    }
-  }
-
-  #index_table_users {
-    :is(.col-email, .col-note) {
-      max-width: 24ch;
-      overflow-wrap: anywhere;
-    }
-
-    .col-email {
-      min-width: 16ch;
-    }
-
-    .col-note {
-      min-width: 9ch;
     }
   }
 }

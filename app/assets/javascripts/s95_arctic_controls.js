@@ -2,29 +2,47 @@
 document.addEventListener('DOMContentLoaded', () => {
   const language = document.documentElement.lang.split('-')[0];
   const labels = {
-    ru: ['Меню', 'Фильтры', 'Подсказки', 'Таблицу можно прокручивать по горизонтали'],
-    en: ['Menu', 'Filters', 'Help', 'Scroll horizontally to see more columns'],
-    sr: ['Meni', 'Filteri', 'Pomoć', 'Pomerite tabelu vodoravno za još kolona'],
-  }[language] || ['Menu', 'Filters', 'Help', 'Scroll horizontally to see more columns'];
+    ru: ['Меню', 'Фильтры', 'Подсказки', 'Таблицу можно прокручивать по горизонтали', 'Закрыть фильтры'],
+    en: ['Menu', 'Filters', 'Help', 'Scroll horizontally to see more columns', 'Close filters'],
+    sr: ['Meni', 'Filteri', 'Pomoć', 'Pomerite tabelu vodoravno za još kolona', 'Zatvori filtere'],
+  }[language] || ['Menu', 'Filters', 'Help', 'Scroll horizontally to see more columns', 'Close filters'];
 
-  function bind(panel, parent, label, openClass, showLabel = false) {
+  function bind(panel, parent, label, openClass, closeLabel) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 's95-arctic-trigger';
     button.setAttribute('aria-label', label);
     button.setAttribute('aria-controls', panel.id);
     button.title = label;
-    if (showLabel) button.textContent = label;
+
+    const closeButton = closeLabel ? document.createElement('button') : null;
+    if (closeButton) {
+      button.classList.add('s95-filter-toggle');
+      button.textContent = label;
+      closeButton.type = 'button';
+      closeButton.className = 's95-filter-close';
+      closeButton.textContent = closeLabel;
+      closeButton.addEventListener('click', (event) => {
+        panel.classList.remove(openClass);
+        button.focus({ preventScroll: event.detail !== 0 });
+      });
+      panel.prepend(closeButton);
+    }
 
     const isOpen = () => panel.classList.contains(openClass);
-    const reflect = () => button.setAttribute('aria-expanded', String(isOpen()));
+    const reflect = () => {
+      button.setAttribute('aria-expanded', String(isOpen()));
+      if (closeButton) closeButton.hidden = !isOpen();
+    };
     reflect();
     new MutationObserver(reflect).observe(panel, { attributes: true, attributeFilter: ['class'] });
     button.addEventListener('click', (event) => {
       const open = panel.classList.toggle(openClass);
+      reflect();
       if (open && event.detail === 0) {
         const firstLink = panel.id === 'tabs' && panel.querySelector('a[href]');
-        if (firstLink) firstLink.focus({ preventScroll: true });
+        if (closeButton) closeButton.focus({ preventScroll: true });
+        else if (firstLink) firstLink.focus({ preventScroll: true });
         else {
           panel.tabIndex = -1;
           panel.focus({ preventScroll: true });
@@ -34,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && !event.defaultPrevented && isOpen() && button.getClientRects().length) {
         panel.classList.remove(openClass);
-        button.focus({ preventScroll: true });
+        button.focus({ preventScroll: !closeButton });
       }
     });
     parent.append(button);
@@ -55,15 +73,21 @@ document.addEventListener('DOMContentLoaded', () => {
     sidebar.removeEventListener('click', window.sidebarToggle);
     if (document.body.classList.contains('index')) {
       sidebar.classList.add('s95-arctic-sidebar');
-      const filterForm = sidebar.querySelector('form.filter_form');
-      const filterSlot = filterForm && document.body.classList.contains('admin_users')
-        ? document.getElementById('titlebar_right') : null;
-      if (filterSlot) sidebar.classList.add('s95-user-filters');
-      bind(sidebar, filterSlot || sidebar, filterForm ? labels[1] : labels[2], 'sidebar_open', Boolean(filterSlot));
+      const hasFilters = sidebar.querySelector('form.filter_form');
+      const actions = hasFilters && document.querySelector('#titlebar_right .action_items');
+      if (actions) {
+        sidebar.classList.add('s95-filter-drawer');
+        const item = document.createElement('span');
+        item.className = 'action_item';
+        actions.append(item);
+        bind(sidebar, item, labels[1], 'sidebar_open', labels[4]);
+      } else {
+        bind(sidebar, sidebar, hasFilters ? labels[1] : labels[2], 'sidebar_open');
+      }
     }
   }
 
-  document.querySelectorAll('body.index .paginated_collection_contents, .s95-stats .panel_contents').forEach((container, index) => {
+  document.querySelectorAll('body.index .paginated_collection_contents').forEach((container, index) => {
     const table = container.querySelector('table');
     if (!table) return;
 

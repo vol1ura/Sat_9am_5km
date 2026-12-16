@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-panel t(".#{model}.title"), class: 's95-stats' do
+panel t(".#{model}.title") do
   table do
     thead do
       tr do

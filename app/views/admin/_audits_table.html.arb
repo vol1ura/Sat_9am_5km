@@ -1,12 +1,10 @@
 # frozen_string_literal: true
 
-div class: 's95-audit-table' do
-  table_for object.own_and_associated_audits.includes(:user, auditable: :athlete).reorder(created_at: :desc) do
-    column :auditable
-    column :action
-    column :audited_changes
-    column :version
-    column(:user) { |a| link_to a.user.full_name, admin_user_path(a.user) if a.user }
-    column :created_at
-  end
+table_for object.own_and_associated_audits.includes(:user, auditable: :athlete).reorder(created_at: :desc) do
+  column :auditable
+  column :action
+  column :audited_changes
+  column :version
+  column(:user) { |a| link_to a.user.full_name, admin_user_path(a.user) if a.user }
+  column :created_at
 end
