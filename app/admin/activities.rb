@@ -58,34 +58,31 @@ ActiveAdmin.register Activity do
     flash[:error] = t '.bad_files'
   end
 
-  action_item(
-    :toggle_mode,
-    only: %i[show edit],
-    if: proc { resource.mode_switchable? },
-  ) do
+  action_item :results, only: %i[show edit], priority: 1, if: proc { resource.token.nil? && can?(:update, resource) } do
+    link_to 'Редактор результатов', admin_activity_results_path(resource)
+  end
+
+  action_item :volunteers, only: %i[show edit], priority: 2, if: proc { can?(:update, resource) } do
+    link_to 'Редактор волонтёров', admin_activity_volunteers_path(resource)
+  end
+
+  action_item :toggle_mode, only: %i[show edit], priority: 11, if: proc { resource.mode_switchable? } do
     link_to(
       resource.token ? 'Ручной режим' : 'Авто режим',
       toggle_mode_admin_activity_path(resource),
       method: :patch,
-      style: 'color: green',
       data: { confirm: t("admin.activities.toggle_mode.#{resource.token ? 'manual' : 'auto'}.confirm") },
     )
   end
 
-  action_item :results, only: %i[show edit], if: proc { resource.token.nil? && can?(:update, resource) } do
-    link_to 'Редактор результатов', admin_activity_results_path(resource)
-  end
-
-  action_item :volunteers, only: %i[show edit], if: proc { can?(:update, resource) } do
-    link_to 'Редактор волонтёров', admin_activity_volunteers_path(resource)
-  end
-
-  action_item :publish, only: :show, if: proc { resource.token.nil? && !resource.published && resource.correct? } do
+  action_item :publish, only: :show, priority: 12, class: 'activity-publish', if: proc {
+    can?(:update, resource) && resource.token.nil? && !resource.published &&
+      resource.results.exists? && resource.correct?
+  } do
     link_to(
       'Опубликовать',
       publish_admin_activity_path(resource),
       method: :patch,
-      style: 'color: #d63384',
       data: { confirm: t('admin.activities.publish.confirm') },
     )
   end

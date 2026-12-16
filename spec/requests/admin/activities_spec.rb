@@ -26,6 +26,48 @@ RSpec.describe '/admin/activities' do
       activity = create(:activity, published: false, event: event)
       get admin_activity_url(activity)
       expect(response).to be_successful
+      actions = response.parsed_body.at_css('#titlebar_right')
+      expect(actions.css('a').pluck('href')).not_to include(
+        admin_activity_results_path(activity), admin_activity_volunteers_path(activity), edit_admin_activity_path(activity),
+      )
+      expect(actions.at_css('.activity-publish a, a[data-method="delete"]')).to be_nil
+    end
+
+    context 'with management access' do
+      let(:user) { create(:user, :admin) }
+      let(:activity) { create(:activity, published: false, event: event) }
+
+      it 'puts results and volunteering before the other actions' do
+        get admin_activity_url(activity)
+
+        actions = response.parsed_body.at_css('#titlebar_right')
+        expect(actions.css('a').first(2).pluck('href')).to eq(
+          [admin_activity_results_path(activity), admin_activity_volunteers_path(activity)],
+        )
+      end
+
+      it 'keeps confirmation on publication and deletion' do
+        create(:result, activity: activity, position: 1)
+        get admin_activity_url(activity)
+
+        actions = response.parsed_body.at_css('#titlebar_right')
+        expect(actions.at_css('.activity-publish a').to_h).to include(
+          'href' => publish_admin_activity_path(activity), 'data-method' => 'patch', 'data-confirm' => be_present,
+        )
+        expect(actions.at_css('a[data-method="delete"]').to_h).to include(
+          'href' => admin_activity_path(activity), 'data-method' => 'delete', 'data-confirm' => be_present,
+        )
+      end
+
+      it 'keeps the existing deletion action but hides publication for a published race' do
+        activity.update!(published: true)
+
+        get admin_activity_url(activity)
+
+        actions = response.parsed_body.at_css('#titlebar_right')
+        expect(actions.at_css('.activity-publish')).to be_nil
+        expect(actions.at_css('a[data-method="delete"]').to_h).to include('href' => admin_activity_path(activity))
+      end
     end
   end
 
@@ -39,6 +81,31 @@ RSpec.describe '/admin/activities' do
       activity = create(:activity, published: false, event: event)
       get edit_admin_activity_url(activity)
       expect(response).to be_successful
+
+      actions = response.parsed_body.at_css('#titlebar_right')
+      links = actions.css('a')
+      expect(links.first(2).pluck('href')).to eq(
+        [admin_activity_results_path(activity), admin_activity_volunteers_path(activity)],
+      )
+      expect(actions.at_css('.activity-publish a, a[data-method="delete"]')).to be_nil
+    end
+
+    it 'shows a native date input with the current date for a race without results' do
+      activity = create(:activity, published: false, event: event)
+
+      get edit_admin_activity_url(activity)
+
+      date_input = response.parsed_body.at_css('#activity_date[type="date"]:not([disabled])')
+      expect(date_input.to_h).to include('value' => activity.date.to_s)
+    end
+
+    it 'keeps the date locked when the race has results' do
+      activity = create(:activity, published: false, event: event)
+      create(:result, activity: activity, position: 1)
+
+      get edit_admin_activity_url(activity)
+
+      expect(response.parsed_body.at_css('#activity_date[disabled]')['value']).to eq(activity.date.to_s)
     end
   end
 
@@ -102,7 +169,24 @@ RSpec.describe '/admin/activities' do
       expect(response).to redirect_to admin_activity_url(activity)
     end
 
+    it 'does not mark an empty protocol invalid or offer publication' do
+      get admin_activity_url(activity)
+
+      expect(response).to be_successful
+      expect(response.parsed_body.at_css('.row-correct .status_tag.yes')).to be_present
+      expect(response.body).not_to include(publish_admin_activity_path(activity))
+    end
+
     context 'with results' do
+      it 'offers publication for a valid protocol' do
+        create(:result, activity: activity, position: 1)
+
+        get admin_activity_url(activity)
+
+        expect(response).to be_successful
+        expect(response.body).to include(publish_admin_activity_path(activity))
+      end
+
       it 'publishes protocol and redirects to resource' do
         [1, 2].each { |position| create(:result, activity:, position:) }
         patch publish_admin_activity_url(activity)

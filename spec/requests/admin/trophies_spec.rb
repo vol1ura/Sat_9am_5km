@@ -30,6 +30,9 @@ RSpec.describe '/admin/trophies' do
         trophy = create(:trophy, badge:)
         get edit_admin_badge_trophy_url(badge, trophy)
         expect(response).to be_successful
+        field = response.parsed_body.at_css('#trophy_date[type="date"]')
+        expect(field['value']).to eq(trophy.date.iso8601)
+        expect(field['max']).to eq(2.days.from_now.to_date.iso8601)
       end
     end
   end
