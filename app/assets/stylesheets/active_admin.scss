@@ -439,3 +439,122 @@ body.admin_utilities #main_content form input[type="submit"] {
 .s95-audit-table {
   overflow-x: auto;
 }
+
+$data-table-border-color: color.mix($text-color-important, $border-color, 32%);
+
+#main_content table:has(> thead) {
+  border: 1px solid $data-table-border-color;
+}
+
+body.index .index_table .col-selectable input[type="checkbox"] {
+  -webkit-appearance: auto !important;
+  appearance: auto;
+  accent-color: $button-primary-color;
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+
+  &:focus-visible {
+    outline: 2px solid $link-primary-color;
+    outline-offset: 2px;
+  }
+}
+
+body.admin_utilities #main_content .s95-stats {
+  border: 1px solid $data-table-border-color;
+  border-radius: $border-radius;
+  padding: 0.75rem;
+
+  & + .s95-stats {
+    margin-top: 1rem;
+  }
+
+  th:not(:first-child),
+  td:not(:first-child) {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  tbody tr + tr {
+    border-top: 1px solid $border-color;
+  }
+
+  table {
+    table-layout: fixed;
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 575.98px) {
+    margin-inline: -0.5rem;
+    padding: 0.5rem;
+
+    table {
+      table-layout: auto;
+    }
+
+    th,
+    td {
+      padding-inline: 4px;
+    }
+  }
+}
+
+body.admin_activities:is(.new, .create) #main_content form.formtastic {
+  .inputs > ol > li > label {
+    display: block;
+    float: none;
+    width: auto;
+    height: auto;
+    padding: 0;
+    text-align: start;
+  }
+
+  li:has(> #activity_date) {
+    margin-bottom: 1rem;
+  }
+
+  #activity_event_id {
+    min-width: 0;
+    width: min(100%, 24rem);
+  }
+
+  .actions {
+    padding-inline-start: 0;
+  }
+}
+
+body.admin_users.index {
+  #titlebar_right .s95-arctic-trigger {
+    @include secondary-button($button-primary-color);
+    position: static;
+    min-height: 36px;
+
+    &:focus-visible {
+      outline: 2px solid $link-primary-color;
+      outline-offset: 2px;
+    }
+  }
+
+  #sidebar.s95-user-filters {
+    --s95-sidebar-top: 10.5rem;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  #index_table_users {
+    :is(.col-email, .col-note) {
+      max-width: 24ch;
+      overflow-wrap: anywhere;
+    }
+
+    .col-email {
+      min-width: 16ch;
+    }
+
+    .col-note {
+      min-width: 9ch;
+    }
+  }
+}

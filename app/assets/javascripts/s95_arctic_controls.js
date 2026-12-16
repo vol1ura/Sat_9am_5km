@@ -7,13 +7,14 @@ document.addEventListener('DOMContentLoaded', () => {
     sr: ['Meni', 'Filteri', 'Pomoć', 'Pomerite tabelu vodoravno za još kolona'],
   }[language] || ['Menu', 'Filters', 'Help', 'Scroll horizontally to see more columns'];
 
-  function bind(panel, parent, label, openClass) {
+  function bind(panel, parent, label, openClass, showLabel = false) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 's95-arctic-trigger';
     button.setAttribute('aria-label', label);
     button.setAttribute('aria-controls', panel.id);
     button.title = label;
+    if (showLabel) button.textContent = label;
 
     const isOpen = () => panel.classList.contains(openClass);
     const reflect = () => button.setAttribute('aria-expanded', String(isOpen()));
@@ -54,11 +55,15 @@ document.addEventListener('DOMContentLoaded', () => {
     sidebar.removeEventListener('click', window.sidebarToggle);
     if (document.body.classList.contains('index')) {
       sidebar.classList.add('s95-arctic-sidebar');
-      bind(sidebar, sidebar, sidebar.querySelector('form.filter_form') ? labels[1] : labels[2], 'sidebar_open');
+      const filterForm = sidebar.querySelector('form.filter_form');
+      const filterSlot = filterForm && document.body.classList.contains('admin_users')
+        ? document.getElementById('titlebar_right') : null;
+      if (filterSlot) sidebar.classList.add('s95-user-filters');
+      bind(sidebar, filterSlot || sidebar, filterForm ? labels[1] : labels[2], 'sidebar_open', Boolean(filterSlot));
     }
   }
 
-  document.querySelectorAll('body.index .paginated_collection_contents').forEach((container, index) => {
+  document.querySelectorAll('body.index .paginated_collection_contents, .s95-stats .panel_contents').forEach((container, index) => {
     const table = container.querySelector('table');
     if (!table) return;
 
