@@ -383,10 +383,44 @@ body.admin_athletes.show #main_content > .panel > .panel_contents {
   overflow-x: auto;
 }
 
-body.admin_athletes.show #main_content {
-  > .columns + .panel,
-  > .panel + .panel {
+$section-border-color: #b0bec9;
+$section-padding: 0.75rem;
+
+body.logged_in #main_content {
+  > .panel,
+  .columns > .column > .panel {
+    border: 1px solid $section-border-color;
+    border-radius: $border-radius;
+    padding: $section-padding;
+  }
+
+  > :is(.panel, .columns) + :is(.panel, .columns),
+  .column > .panel + .panel {
     margin-top: 1rem;
+  }
+
+  // Distinguish form groups without boxing in individual fields.
+  form.formtastic fieldset.inputs {
+    > legend:not(.label) {
+      border-bottom-color: $section-border-color;
+    }
+
+    & + .inputs:has(> legend) {
+      margin-top: 1rem;
+    }
+  }
+}
+
+@media (max-width: 991.98px) {
+  body.admin_activities.show #main_content .columns > .column + .column {
+    margin-top: 1rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  // Keep the existing horizontal room for the wide race tables.
+  body.admin_activities.show #main_content > .panel > .panel_contents {
+    margin-inline: -$section-padding;
   }
 }
 
