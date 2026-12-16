@@ -246,7 +246,7 @@ GEM
       turbo-rails (>= 1.2)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
-    image_processing (2.3.0)
+    image_processing (2.3.1)
     importmap-rails (1.2.3)
       actionpack (>= 6.0.0)
       activesupport (>= 6.0.0)
