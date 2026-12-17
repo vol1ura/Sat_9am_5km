@@ -30,6 +30,13 @@ RSpec.describe 'GET /cup/authorize' do
       expect(payload).not_to include('is_admin', 'athlete_code')
     end
 
+    it 'includes an absolute avatar_url' do
+      get cup_authorize_path, params: { state: }
+      payload = signed_payload(URI(response.headers['Location']))
+
+      expect(payload['avatar_url']).to match(%r{\Ahttps?://})
+    end
+
     it 'uses the country-specific cup host on s95.rs' do
       host! 's95.rs'
       get cup_authorize_path, params: { state: }
