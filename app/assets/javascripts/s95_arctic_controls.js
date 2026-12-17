@@ -2,25 +2,24 @@
 document.addEventListener('DOMContentLoaded', () => {
   const language = document.documentElement.lang.split('-')[0];
   const labels = {
-    ru: ['Меню', 'Фильтры', 'Подсказки', 'Таблицу можно прокручивать по горизонтали', 'Закрыть фильтры'],
-    en: ['Menu', 'Filters', 'Help', 'Scroll horizontally to see more columns', 'Close filters'],
-    sr: ['Meni', 'Filteri', 'Pomoć', 'Pomerite tabelu vodoravno za još kolona', 'Zatvori filtere'],
-  }[language] || ['Menu', 'Filters', 'Help', 'Scroll horizontally to see more columns', 'Close filters'];
+    ru: ['Меню', 'Фильтры', 'Подсказки', 'Закрыть фильтры'],
+    en: ['Menu', 'Filters', 'Help', 'Close filters'],
+    sr: ['Meni', 'Filteri', 'Pomoć', 'Zatvori filtere'],
+  }[language] || ['Menu', 'Filters', 'Help', 'Close filters'];
 
   function bind(panel, parent, label, openClass, closeLabel) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 's95-arctic-trigger';
+    button.className = closeLabel ? 'filter-drawer-toggle' : 'panel-toggle-hit-area';
     button.setAttribute('aria-label', label);
     button.setAttribute('aria-controls', panel.id);
     button.title = label;
 
     const closeButton = closeLabel ? document.createElement('button') : null;
     if (closeButton) {
-      button.classList.add('s95-filter-toggle');
       button.textContent = label;
       closeButton.type = 'button';
-      closeButton.className = 's95-filter-close';
+      closeButton.className = 'filter-drawer-close';
       closeButton.textContent = closeLabel;
       closeButton.addEventListener('click', (event) => {
         panel.classList.remove(openClass);
@@ -72,47 +71,25 @@ document.addEventListener('DOMContentLoaded', () => {
     // Arctic assumes every sidebar contains filters. Detail sidebars are ordinary links/help.
     sidebar.removeEventListener('click', window.sidebarToggle);
     if (document.body.classList.contains('index')) {
-      sidebar.classList.add('s95-arctic-sidebar');
-      const hasFilters = sidebar.querySelector('form.filter_form');
-      const actions = hasFilters && document.querySelector('#titlebar_right .action_items');
-      if (actions) {
-        sidebar.classList.add('s95-filter-drawer');
+      sidebar.classList.add('collapsible-sidebar');
+      if (sidebar.querySelector('form.filter_form')) {
+        const titleActions = document.getElementById('titlebar_right');
+        let actions = titleActions.querySelector('.action_items');
+        if (!actions) {
+          actions = document.createElement('div');
+          actions.className = 'action_items';
+          titleActions.append(actions);
+        }
+        sidebar.classList.add('filter-drawer');
         const item = document.createElement('span');
         item.className = 'action_item';
         actions.append(item);
-        bind(sidebar, item, labels[1], 'sidebar_open', labels[4]);
+        bind(sidebar, item, labels[1], 'sidebar_open', labels[3]);
       } else {
-        bind(sidebar, sidebar, hasFilters ? labels[1] : labels[2], 'sidebar_open');
+        bind(sidebar, sidebar, labels[2], 'sidebar_open');
       }
     }
   }
-
-  document.querySelectorAll('body.index .paginated_collection_contents').forEach((container, index) => {
-    const table = container.querySelector('table');
-    if (!table) return;
-
-    const hint = document.createElement('p');
-    hint.className = 's95-scroll-hint';
-    hint.id = `s95-scroll-hint-${index}`;
-    hint.textContent = labels[3];
-    container.before(hint);
-
-    const update = () => {
-      const needsScroll = container.scrollWidth > container.clientWidth + 2;
-      hint.hidden = !needsScroll;
-      if (needsScroll) {
-        container.tabIndex = 0;
-        container.setAttribute('aria-describedby', hint.id);
-      } else {
-        container.removeAttribute('tabindex');
-        container.removeAttribute('aria-describedby');
-      }
-    };
-    const observer = new ResizeObserver(update);
-    observer.observe(container);
-    observer.observe(table);
-    update();
-  });
 
   // Chromium can focus Quill on a blank-area tap without moving the caret from the previous field.
   document.addEventListener('click', (event) => {
@@ -142,9 +119,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const spaceBelow = innerHeight - box.bottom;
     const y = spaceBelow < popup.offsetHeight + 8 && box.top > spaceBelow ?
       box.top - popup.offsetHeight - 4 : box.bottom + 4;
-    dropdown.style.setProperty('--s95-menu-left', Math.max(8, Math.min(box.right - popup.offsetWidth,
+    dropdown.style.setProperty('--result-menu-left', Math.max(8, Math.min(box.right - popup.offsetWidth,
       innerWidth - popup.offsetWidth - 8)) + 'px');
-    dropdown.style.setProperty('--s95-menu-top', Math.max(8, Math.min(y, innerHeight - popup.offsetHeight - 8)) + 'px');
+    dropdown.style.setProperty('--result-menu-top', Math.max(8, Math.min(y, innerHeight - popup.offsetHeight - 8)) + 'px');
   }
   const menuObserver = new MutationObserver((changes) => changes.forEach(({ target }) => {
     const dropdown = target.closest('.dropdown_menu');

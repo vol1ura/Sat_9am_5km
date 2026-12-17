@@ -93,7 +93,7 @@ input[type="date"] {
 }
 
 // Give the theme's existing icon triggers a keyboard-operable hit area.
-.s95-arctic-trigger {
+.panel-toggle-hit-area {
   position: absolute;
   padding: 0;
   border: 0;
@@ -106,19 +106,19 @@ input[type="date"] {
   }
 }
 
-#utility_nav .s95-arctic-trigger {
+#utility_nav .panel-toggle-hit-area {
   inset: 0 auto 0 0;
   width: 44px;
 }
 
 @media (min-width: $lg-width) {
-  #utility_nav .s95-arctic-trigger {
+  #utility_nav .panel-toggle-hit-area {
     display: none;
   }
 }
 
 @media not all and (min-width: $lg-width) {
-  body.index:has(#sidebar.s95-arctic-sidebar > .s95-arctic-trigger) #titlebar_right .action_items {
+  body.index:has(#sidebar.collapsible-sidebar > .panel-toggle-hit-area) #titlebar_right .action_items {
     padding-inline-end: $space-8;
   }
 
@@ -130,16 +130,12 @@ input[type="date"] {
   }
 }
 
-body.index #sidebar.s95-arctic-sidebar {
-  --s95-sidebar-top: #{$admin-sidebar-top};
-  top: var(--s95-sidebar-top);
+body.index #sidebar.collapsible-sidebar {
+  --admin-sidebar-top: #{$admin-sidebar-top};
+  top: var(--admin-sidebar-top);
   z-index: 4;
 
-  #filters_sidebar_section {
-    max-height: min(80vh, calc(100dvh - var(--s95-sidebar-top) - 0.5rem));
-  }
-
-  .s95-arctic-trigger {
+  .panel-toggle-hit-area {
     top: 30px;
     left: -40px;
     width: 40px;
@@ -151,10 +147,9 @@ body.index #sidebar.s95-arctic-sidebar {
   }
 }
 
-#titlebar_right .s95-filter-toggle,
-#sidebar .s95-filter-close:not([hidden]) {
+#titlebar_right .filter-drawer-toggle,
+#sidebar .filter-drawer-close:not([hidden]) {
   @include secondary-button($button-primary-color);
-  position: static;
 
   &:focus-visible {
     outline: 2px solid currentColor;
@@ -162,19 +157,19 @@ body.index #sidebar.s95-arctic-sidebar {
   }
 }
 
-body.index #sidebar.s95-filter-drawer {
+body.index #sidebar.filter-drawer {
   &::before {
     display: none;
   }
 
-  .s95-filter-close:not([hidden]) {
+  .filter-drawer-close:not([hidden]) {
     display: block;
     margin: $space-2 $space-2 0 auto;
     min-height: $space-11;
   }
 
   #filters_sidebar_section {
-    max-height: calc(100dvh - var(--s95-sidebar-top) - $space-14);
+    max-height: calc(100dvh - var(--admin-sidebar-top) - $space-14);
   }
 }
 
@@ -195,7 +190,7 @@ body.index #sidebar.s95-filter-drawer {
       margin-inline-end: 0;
     }
 
-    #sidebar.s95-arctic-sidebar {
+    #sidebar.collapsible-sidebar {
       position: sticky;
       inset: $admin-sidebar-top auto auto;
       width: auto;
@@ -203,7 +198,7 @@ body.index #sidebar.s95-filter-drawer {
       overflow: auto;
 
       &::before,
-      .s95-arctic-trigger {
+      .panel-toggle-hit-area {
         display: none;
       }
 
@@ -262,16 +257,6 @@ body.index table.index_table :is(td.col-email, td.col-note) {
   overflow-wrap: anywhere;
 }
 
-.s95-scroll-hint {
-  margin: 0 0 0.375rem;
-  font-size: 0.8125rem;
-}
-
-.paginated_collection_contents[tabindex="0"]:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-}
-
 @media (min-width: $lg-width) {
   body.admin_activities.show #title_bar {
     align-items: start;
@@ -309,8 +294,8 @@ body.index table.index_table :is(td.col-email, td.col-note) {
 // Keep existing result actions outside the scrolling table, not in the last cell.
 #index_table_results .dropdown_menu_list_wrapper {
   position: fixed;
-  top: var(--s95-menu-top, 0) !important;
-  left: var(--s95-menu-left, 0) !important;
+  top: var(--result-menu-top, 0) !important;
+  left: var(--result-menu-left, 0) !important;
   right: auto !important;
   z-index: 5;
   width: max-content;
@@ -333,11 +318,11 @@ body.index table.index_table :is(td.col-email, td.col-note) {
 
 @media not all and (min-width: $sm-width) {
   // The floating native icon must not cover an action in a wrapped title bar.
-  body.index #sidebar.s95-arctic-sidebar:not(.s95-filter-drawer) {
-    --s95-sidebar-top: #{$space-40};
+  body.index #sidebar.collapsible-sidebar:not(.filter-drawer) {
+    --admin-sidebar-top: #{$space-40};
   }
 
-  body.index #sidebar.s95-filter-drawer {
+  body.index #sidebar.filter-drawer {
     --filter-drawer-width: min(#{$space-80}, calc(100vw - #{$space-4}));
     width: var(--filter-drawer-width);
 
@@ -375,7 +360,7 @@ body.index table.index_table :is(td.col-email, td.col-note) {
         display: none;
       }
 
-      :is(.action_item > a, .s95-filter-toggle) {
+      :is(.action_item > a, .filter-drawer-toggle) {
         display: inline-flex;
         align-items: center;
         justify-content: center;
