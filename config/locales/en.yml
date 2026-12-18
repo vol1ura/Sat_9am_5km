@@ -1063,7 +1063,7 @@ en:
       first_volunteering: 'First Volunteering!'
       search_athlete_placeholder: 'Search participant...'
       clear_search: 'Clear Search'
-      not_published: Run not published yet. Please try again later.
+      not_published: Run not published yet or temporarily unpublished. Please try again later.
     protocol:
       position_short: Pos.
       position_full: Position

@@ -1116,7 +1116,7 @@ ru:
       first_volunteering: 'Первое волонтёрство!'
       search_athlete_placeholder: 'Поиск участника...'
       clear_search: 'Очистить поиск'
-      not_published: Забег пока ещё не опубликован. Попробуйте зайти позже.
+      not_published: Забег пока не опубликован или временно снят с публикации. Попробуйте зайти позже.
     protocol:
       position_short: Поз.
       position_full: Место

@@ -1115,7 +1115,7 @@ sr:
       first_volunteering: 'Prvo volontirsko delanje!'
       search_athlete_placeholder: 'Pretraga atleta...'
       clear_search: 'Obriši pretragu'
-      not_published: Trka još nije objavljena. Pokušajte ponovno kasnije.
+      not_published: Trka još nije objavljena ili je privremeno povučena iz objave. Pokušajte ponovno kasnije.
     protocol:
       position_short: Poz.
       position_full: Pozicija
