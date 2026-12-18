@@ -117,6 +117,7 @@ input[type="date"] {
   }
 }
 
+// Keep Arctic's exclusive breakpoint without requiring range syntax in older browsers.
 @media not all and (min-width: $lg-width) {
   body.index:has(#sidebar.collapsible-sidebar > .panel-toggle-hit-area) #titlebar_right .action_items {
     padding-inline-end: $space-8;
@@ -124,9 +125,6 @@ input[type="date"] {
 
   #header #tabs:not(.tabs_open) {
     visibility: hidden;
-  }
-  #header #tabs.tabs_open {
-    transition: none;
   }
 }
 

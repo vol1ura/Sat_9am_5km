@@ -15,16 +15,18 @@ document.addEventListener('DOMContentLoaded', () => {
     button.setAttribute('aria-controls', panel.id);
     button.title = label;
 
+    function closeAndRestoreFocus() {
+      panel.classList.remove(openClass);
+      button.focus({ preventScroll: true });
+    }
+
     const closeButton = closeLabel ? document.createElement('button') : null;
     if (closeButton) {
       button.textContent = label;
       closeButton.type = 'button';
       closeButton.className = 'filter-drawer-close';
       closeButton.textContent = closeLabel;
-      closeButton.addEventListener('click', (event) => {
-        panel.classList.remove(openClass);
-        button.focus({ preventScroll: event.detail !== 0 });
-      });
+      closeButton.addEventListener('click', closeAndRestoreFocus);
       panel.prepend(closeButton);
     }
 
@@ -50,8 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && !event.defaultPrevented && isOpen() && button.getClientRects().length) {
-        panel.classList.remove(openClass);
-        button.focus({ preventScroll: !closeButton });
+        closeAndRestoreFocus();
       }
     });
     parent.append(button);
@@ -60,16 +61,21 @@ document.addEventListener('DOMContentLoaded', () => {
   const menu = document.getElementById('tabs');
   const utility = document.getElementById('utility_nav');
   if (menu && utility) {
-    utility.removeEventListener('click', window.menuToggle);
     const item = document.createElement('li');
     utility.prepend(item);
     bind(menu, item, labels[0], 'tabs_open');
+    document.addEventListener('click', (event) => {
+      if (!menu.contains(event.target) && !utility.contains(event.target)) {
+        menu.classList.remove('tabs_open');
+      }
+    });
+    menu.querySelectorAll('.has_nested').forEach((item) => {
+      item.firstElementChild?.addEventListener('click', () => item.classList.toggle('open'));
+    });
   }
 
   const sidebar = document.getElementById('sidebar');
   if (sidebar) {
-    // Arctic assumes every sidebar contains filters. Detail sidebars are ordinary links/help.
-    sidebar.removeEventListener('click', window.sidebarToggle);
     if (document.body.classList.contains('index')) {
       sidebar.classList.add('collapsible-sidebar');
       if (sidebar.querySelector('form.filter_form')) {
