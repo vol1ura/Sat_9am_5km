@@ -4,17 +4,16 @@ columns do
   column do
     panel 'Профиль' do
       attributes_table_for athlete do
-        row :name
         row :id
-        row(:gender) { |a| human_gender a.gender }
+        row(:gender) { human_gender it.gender }
         row :club
         row :event
         if current_user.admin?
           row :user
         else
-          row(:registered) { |a| a.user_id.present? }
+          row(:registered) { it.user_id.present? }
         end
-        row(:profile) { |a| link_to 'Открыть профиль', athlete_url(a) }
+        row(:profile) { link_to athlete_url(it), it }
       end
     end
   end
@@ -42,7 +41,7 @@ columns do
         row :fiveverst_code if athlete.fiveverst_code
         row :runpark_code if athlete.runpark_code
         row :parkzhrun_code if athlete.parkzhrun_code
-        row(:id_info) { |a| athlete_code_id a }
+        row(:id_info) { athlete_code_id it }
       end
     end
   end
@@ -61,7 +60,7 @@ columns do
       else
         table_for dataset do
           column('Забег') { |v| link_to human_activity_name(v.activity), admin_activity_path(v.activity) }
-          column('Роль') { |v| human_volunteer_role v.role }
+          column('Роль') { human_volunteer_role it.role }
         end
       end
     end
@@ -81,8 +80,8 @@ panel 'Двойники по имени' do
     para 'Это могут быть разные люди.', class: 'warning-box'
     table_for dataset do
       column :id
-      column(:registered) { |a| a.user_id.present? }
-      column(:name) { |a| link_to a.name, admin_athlete_path(a) }
+      column(:registered) { it.user_id.present? }
+      column(:name) { link_to it.name, admin_athlete_path(it) }
       column :club
       column :event
       column :parkrun_code

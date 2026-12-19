@@ -22,8 +22,6 @@ class EventsController < ApplicationController
   def map; end
 
   def show
-    render_cached_json and return if request.format.json?
-
     @total_activities = @event.activities.published.size
 
     results_dataset = Result.published.where(activity: { event: @event })
@@ -64,12 +62,6 @@ class EventsController < ApplicationController
   end
 
   private
-
-  def render_cached_json
-    cache_key = ['show/json', request.host, current_locale, @event.cache_key_with_version]
-
-    render json: Rails.cache.fetch(cache_key, expires_in: 12.hours) { render_to_string(formats: [:json]) }
-  end
 
   def find_event
     @event = Event.find_by!(code_name: params[:code_name]&.downcase)
