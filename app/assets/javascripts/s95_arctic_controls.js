@@ -69,9 +69,6 @@ document.addEventListener('DOMContentLoaded', () => {
         menu.classList.remove('tabs_open');
       }
     });
-    menu.querySelectorAll('.has_nested').forEach((item) => {
-      item.firstElementChild?.addEventListener('click', () => item.classList.toggle('open'));
-    });
   }
 
   const sidebar = document.getElementById('sidebar');

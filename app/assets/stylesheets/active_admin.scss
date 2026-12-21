@@ -2,8 +2,7 @@
 
 $table-error-color: color.adjust(#d63384, $lightness: 25%);
 // The stock blue fails WCAG AA with small links and white button text.
-$link-primary-color: #155a8d;
-$button-primary-color: $link-primary-color;
+$primary-color: #155a8d;
 
 // Arctic 4.4.1 ships this partial but does not import it from arctic_admin/base.
 @import "arctic_admin/variables/box_shadows";
@@ -14,6 +13,19 @@ $button-primary-color: $link-primary-color;
 
 $admin-sidebar-top: 4.5rem;
 $protocol-sidebar-min-width: 1280px;
+
+@mixin stacked-columns {
+  display: block;
+
+  > .column {
+    width: 100% !important;
+    margin-inline: 0 !important;
+  }
+
+  > .column + .column {
+    margin-top: $space-4;
+  }
+}
 
 .suggestions {
   position: absolute;
@@ -73,19 +85,17 @@ $protocol-sidebar-min-width: 1280px;
   border-radius: 4px;
 }
 
-tr.odd,
-tr.even {
-  &.athlete-error {
-    td.col-athlete, td.col-name, td.col-role {
-      background-color: $table-error-color;
-    }
+tr.athlete-error {
+  td.col-athlete,
+  td.col-name,
+  td.col-role {
+    background-color: $table-error-color;
   }
-  td.col-position,
-  td.col-time_string {
-    &.error {
-      background-color: $table-error-color;
-    }
-  }
+}
+
+td.col-position.error,
+td.col-time_string.error {
+  background-color: $table-error-color;
 }
 
 input[type="date"] {
@@ -249,12 +259,6 @@ body.index .table_tools .batch_actions_selector {
   margin-bottom: $space-2;
 }
 
-body.index table.index_table :is(td.col-email, td.col-note) {
-  min-width: $space-28;
-  max-width: $space-48;
-  overflow-wrap: anywhere;
-}
-
 @media (min-width: $lg-width) {
   body.admin_activities.show #title_bar {
     align-items: start;
@@ -385,16 +389,7 @@ body.index table.index_table :is(td.col-email, td.col-note) {
 
   // ActiveAdmin gives its columns inline widths, including on phones.
   #main_content .columns {
-    display: block;
-
-    > .column {
-      width: 100% !important;
-      margin-inline: 0 !important;
-    }
-
-    > .column + .column {
-      margin-top: $space-4;
-    }
+    @include stacked-columns;
   }
 
   #main_content form.formtastic {
@@ -499,16 +494,7 @@ body.admin_utilities #main_content form input[type="submit"] {
 
 @media not all and (min-width: $lg-width) {
   body.admin_athletes.show #main_content > .columns {
-    display: block;
-
-    > .column {
-      width: 100% !important;
-      margin-inline: 0 !important;
-    }
-
-    > .column + .column {
-      margin-top: 1rem;
-    }
+    @include stacked-columns;
   }
 
   // Detail and form sidebars are content, not floating index filters.
