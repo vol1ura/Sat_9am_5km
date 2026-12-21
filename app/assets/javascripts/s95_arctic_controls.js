@@ -2,28 +2,48 @@
 document.addEventListener('DOMContentLoaded', () => {
   const language = document.documentElement.lang.split('-')[0];
   const labels = {
-    ru: ['Меню', 'Фильтры', 'Подсказки', 'Таблицу можно прокручивать по горизонтали'],
-    en: ['Menu', 'Filters', 'Help', 'Scroll horizontally to see more columns'],
-    sr: ['Meni', 'Filteri', 'Pomoć', 'Pomerite tabelu vodoravno za još kolona'],
-  }[language] || ['Menu', 'Filters', 'Help', 'Scroll horizontally to see more columns'];
+    ru: ['Меню', 'Фильтры', 'Подсказки', 'Закрыть фильтры'],
+    en: ['Menu', 'Filters', 'Help', 'Close filters'],
+    sr: ['Meni', 'Filteri', 'Pomoć', 'Zatvori filtere'],
+  }[language] || ['Menu', 'Filters', 'Help', 'Close filters'];
 
-  function bind(panel, parent, label, openClass) {
+  function bind(panel, parent, label, openClass, closeLabel) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 's95-arctic-trigger';
+    button.className = closeLabel ? 'filter-drawer-toggle' : 'panel-toggle-hit-area';
     button.setAttribute('aria-label', label);
     button.setAttribute('aria-controls', panel.id);
     button.title = label;
 
+    function closeAndRestoreFocus() {
+      panel.classList.remove(openClass);
+      button.focus({ preventScroll: true });
+    }
+
+    const closeButton = closeLabel ? document.createElement('button') : null;
+    if (closeButton) {
+      button.textContent = label;
+      closeButton.type = 'button';
+      closeButton.className = 'filter-drawer-close';
+      closeButton.textContent = closeLabel;
+      closeButton.addEventListener('click', closeAndRestoreFocus);
+      panel.prepend(closeButton);
+    }
+
     const isOpen = () => panel.classList.contains(openClass);
-    const reflect = () => button.setAttribute('aria-expanded', String(isOpen()));
+    const reflect = () => {
+      button.setAttribute('aria-expanded', String(isOpen()));
+      if (closeButton) closeButton.hidden = !isOpen();
+    };
     reflect();
     new MutationObserver(reflect).observe(panel, { attributes: true, attributeFilter: ['class'] });
     button.addEventListener('click', (event) => {
       const open = panel.classList.toggle(openClass);
+      reflect();
       if (open && event.detail === 0) {
         const firstLink = panel.id === 'tabs' && panel.querySelector('a[href]');
-        if (firstLink) firstLink.focus({ preventScroll: true });
+        if (closeButton) closeButton.focus({ preventScroll: true });
+        else if (firstLink) firstLink.focus({ preventScroll: true });
         else {
           panel.tabIndex = -1;
           panel.focus({ preventScroll: true });
@@ -32,8 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && !event.defaultPrevented && isOpen() && button.getClientRects().length) {
-        panel.classList.remove(openClass);
-        button.focus({ preventScroll: true });
+        closeAndRestoreFocus();
       }
     });
     parent.append(button);
@@ -42,48 +61,41 @@ document.addEventListener('DOMContentLoaded', () => {
   const menu = document.getElementById('tabs');
   const utility = document.getElementById('utility_nav');
   if (menu && utility) {
-    utility.removeEventListener('click', window.menuToggle);
     const item = document.createElement('li');
     utility.prepend(item);
     bind(menu, item, labels[0], 'tabs_open');
+    document.addEventListener('click', (event) => {
+      if (!menu.contains(event.target) && !utility.contains(event.target)) {
+        menu.classList.remove('tabs_open');
+      }
+    });
+    menu.querySelectorAll('.has_nested').forEach((item) => {
+      item.firstElementChild?.addEventListener('click', () => item.classList.toggle('open'));
+    });
   }
 
   const sidebar = document.getElementById('sidebar');
   if (sidebar) {
-    // Arctic assumes every sidebar contains filters. Detail sidebars are ordinary links/help.
-    sidebar.removeEventListener('click', window.sidebarToggle);
     if (document.body.classList.contains('index')) {
-      sidebar.classList.add('s95-arctic-sidebar');
-      bind(sidebar, sidebar, sidebar.querySelector('form.filter_form') ? labels[1] : labels[2], 'sidebar_open');
+      sidebar.classList.add('collapsible-sidebar');
+      if (sidebar.querySelector('form.filter_form')) {
+        const titleActions = document.getElementById('titlebar_right');
+        let actions = titleActions.querySelector('.action_items');
+        if (!actions) {
+          actions = document.createElement('div');
+          actions.className = 'action_items';
+          titleActions.append(actions);
+        }
+        sidebar.classList.add('filter-drawer');
+        const item = document.createElement('span');
+        item.className = 'action_item';
+        actions.append(item);
+        bind(sidebar, item, labels[1], 'sidebar_open', labels[3]);
+      } else {
+        bind(sidebar, sidebar, labels[2], 'sidebar_open');
+      }
     }
   }
-
-  document.querySelectorAll('body.index .paginated_collection_contents').forEach((container, index) => {
-    const table = container.querySelector('table');
-    if (!table) return;
-
-    const hint = document.createElement('p');
-    hint.className = 's95-scroll-hint';
-    hint.id = `s95-scroll-hint-${index}`;
-    hint.textContent = labels[3];
-    container.before(hint);
-
-    const update = () => {
-      const needsScroll = container.scrollWidth > container.clientWidth + 2;
-      hint.hidden = !needsScroll;
-      if (needsScroll) {
-        container.tabIndex = 0;
-        container.setAttribute('aria-describedby', hint.id);
-      } else {
-        container.removeAttribute('tabindex');
-        container.removeAttribute('aria-describedby');
-      }
-    };
-    const observer = new ResizeObserver(update);
-    observer.observe(container);
-    observer.observe(table);
-    update();
-  });
 
   // Chromium can focus Quill on a blank-area tap without moving the caret from the previous field.
   document.addEventListener('click', (event) => {
@@ -113,9 +125,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const spaceBelow = innerHeight - box.bottom;
     const y = spaceBelow < popup.offsetHeight + 8 && box.top > spaceBelow ?
       box.top - popup.offsetHeight - 4 : box.bottom + 4;
-    dropdown.style.setProperty('--s95-menu-left', Math.max(8, Math.min(box.right - popup.offsetWidth,
+    dropdown.style.setProperty('--result-menu-left', Math.max(8, Math.min(box.right - popup.offsetWidth,
       innerWidth - popup.offsetWidth - 8)) + 'px');
-    dropdown.style.setProperty('--s95-menu-top', Math.max(8, Math.min(y, innerHeight - popup.offsetHeight - 8)) + 'px');
+    dropdown.style.setProperty('--result-menu-top', Math.max(8, Math.min(y, innerHeight - popup.offsetHeight - 8)) + 'px');
   }
   const menuObserver = new MutationObserver((changes) => changes.forEach(({ target }) => {
     const dropdown = target.closest('.dropdown_menu');
