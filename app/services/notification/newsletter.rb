@@ -9,10 +9,10 @@ module Notification
     end
 
     def call
-      if @user.email
-        deliver_by_email
-      elsif @user.telegram_id
+      if @user.telegram_id
         deliver_by_telegram
+      elsif @user.email
+        deliver_by_email
       else
         return
       end

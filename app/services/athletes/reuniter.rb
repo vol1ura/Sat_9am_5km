@@ -104,7 +104,7 @@ module Athletes
       now = Time.current
       Result.where(athlete_id: @ids).update_all(athlete_id: athlete.id, updated_at: now)
       Volunteer.where(athlete_id: @ids).update_all(athlete_id: athlete.id, updated_at: now)
-      Activity.where(id: activity_ids).touch_all
+      Activity.where(id: activity_ids).touch_all # invalidate cache
       update_all_trophies!
       Athlete.where(id: @ids).excluding(athlete).destroy_all
       athlete.save!
