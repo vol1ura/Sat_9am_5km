@@ -30,6 +30,23 @@ RSpec.describe 'GET /cup/authorize' do
       expect(payload).not_to include('is_admin', 'athlete_code')
     end
 
+    it 'includes a null avatar_url when the user has no image' do
+      get cup_authorize_path, params: { state: }
+
+      expect(signed_payload(URI(response.headers['Location']))).to include('avatar_url' => nil)
+    end
+
+    context 'when the user has an avatar' do
+      let(:user) { create(:user, :with_athlete, with_avatar: true) }
+
+      it 'includes the absolute URL of the web variant' do
+        get cup_authorize_path, params: { state: }
+        payload = signed_payload(URI(response.headers['Location']))
+
+        expect(payload['avatar_url']).to eq(request.base_url + rails_representation_path(user.image.variant(:web)))
+      end
+    end
+
     it 'uses the country-specific cup host on s95.rs' do
       host! 's95.rs'
       get cup_authorize_path, params: { state: }
