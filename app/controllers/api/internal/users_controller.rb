@@ -13,7 +13,7 @@ module API
       def telegram_verification_code
         user = User.find(params.expect(:user_id))
         code = params.expect(:code).to_s
-        return head :unprocessable_content unless user.confirmed? && code.match?(/\A\d{4}\z/)
+        return head :unprocessable_content unless user.confirmed?
 
         TelegramVerificationMailer.with(user:, code:).verification_code.deliver_later
 

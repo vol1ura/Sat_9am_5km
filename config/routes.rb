@@ -109,8 +109,10 @@ Rails.application.routes.draw do
   namespace :api, defaults: { format: :json } do
     namespace :internal do
       resource :user, only: [] do
-        post :auth_link, on: :member
-        post :telegram_verification_code, on: :member
+        member do
+          post :auth_link
+          post :telegram_verification_code
+        end
       end
       resource :athlete, only: :update
     end

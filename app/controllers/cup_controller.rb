@@ -39,7 +39,7 @@ class CupController < ApplicationController
       name: athlete.name,
       gender: athlete.gender,
       home_event_code: athlete.event&.code_name,
-      avatar_url: image.attached? ? url_for(image.variant(:web)) : nil,
+      avatar_url: (url_for(image.variant(:web)) if image.attached?),
       jti: SecureRandom.uuid,
       state: state,
       exp: 60.seconds.from_now.to_i,
