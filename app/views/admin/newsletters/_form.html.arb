@@ -1,0 +1,20 @@
+# frozen_string_literal: true
+
+active_admin_form_for [:admin, resource] do |f|
+  f.inputs do
+    input :body
+    input(
+      :picture,
+      as: :file,
+      input_html: { accept: 'image/jpeg,image/png,image/webp' },
+      hint:
+        if f.object.picture.attached? && f.object.picture.blob.persisted?
+          image_tag f.object.picture.variant(:web), class: 'img-badge'
+        else
+          'Поддерживаются JPEG, PNG и WebP изображения до 2 МБ'
+        end,
+    )
+  end
+
+  f.actions
+end

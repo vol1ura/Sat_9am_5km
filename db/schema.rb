@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_26_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -219,7 +219,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_190000) do
 
   create_table "newsletters", force: :cascade do |t|
     t.text "body", null: false
-    t.string "picture_link"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "sent_count", default: 0, null: false

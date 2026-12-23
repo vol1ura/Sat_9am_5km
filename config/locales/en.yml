@@ -126,7 +126,7 @@ en:
         updated_at: updated
       newsletter:
         body: text
-        picture_link: picture link
+        picture: picture
         sent_count: sent
         created_at: created
         updated_at: updated

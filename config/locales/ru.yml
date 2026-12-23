@@ -132,7 +132,7 @@ ru:
         updated_at: обновлён
       newsletter:
         body: текст
-        picture_link: ссылка на картинку
+        picture: картинка
         sent_count: отправлено
         created_at: создана
         updated_at: обновлена

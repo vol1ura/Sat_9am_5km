@@ -2,6 +2,8 @@
 
 module Notification
   class Newsletter < ApplicationService
+    TELEGRAM_CAPTION_LIMIT = 1024
+
     def initialize(newsletter, user, increment: true)
       @newsletter = newsletter
       @user = user
@@ -12,7 +14,7 @@ module Notification
       if @user.telegram_id
         deliver_by_telegram
       elsif @user.email
-        deliver_by_email
+        UserNotificationMailer.with(host: @user.country.host).notify(@user, email_html).deliver_now
       else
         return
       end
@@ -24,36 +26,34 @@ module Notification
 
     private
 
-    def deliver_by_email
-      html = build_email_html
-      UserNotificationMailer.with(host: @user.country.host).notify(@user, html).deliver_now
+    def email_html
+      html = MarkdownConverter.to_html(@newsletter.body)
+      return html unless @newsletter.picture.attached?
+
+      picture_url = Rails.application.routes.url_helpers.url_for(@newsletter.picture.variant(:web))
+      "<img src=\"#{picture_url}\" style=\"max-width:600px;width:100%\"><br>#{html}"
     end
 
     def deliver_by_telegram
-      Telegram::Bot.call(
-        @newsletter.picture_link.present? ? 'sendPhoto' : 'sendMessage',
-        **api_method_params,
-        chat_id: Rails.env.local? ? ENV['DEV_TELEGRAM_ID'] : @user.telegram_id,
-        parse_mode: 'Markdown',
-        disable_web_page_preview: true,
-        reply_markup: Telegram::Bot::MAIN_KEYBOARD,
-      )
+      if @newsletter.picture.attached? && @newsletter.body.length <= TELEGRAM_CAPTION_LIMIT
+        send_telegram_photo caption: @newsletter.body
+      else
+        send_telegram_photo if @newsletter.picture.attached?
+        Channel::Telegram.deliver @user, text: @newsletter.body, disable_web_page_preview: true
+      end
     end
 
-    def build_email_html
-      html = MarkdownConverter.to_html(@newsletter.body)
-      return html if @newsletter.picture_link.blank?
+    def send_telegram_photo(caption: nil)
+      variant = @newsletter.picture.variant(:web).processed
+      form_data = [
+        ['chat_id', (Rails.env.local? ? ENV['DEV_TELEGRAM_ID'] : @user.telegram_id).to_s],
+        ['photo', StringIO.new(variant.download), { filename: variant.filename.to_s, content_type: variant.content_type }],
+        %w[parse_mode Markdown],
+        ['reply_markup', Telegram::Bot::MAIN_KEYBOARD.to_json],
+      ]
+      form_data << ['caption', caption] if caption
 
-      "<img src=\"#{@newsletter.picture_link}\" style=\"max-width:400px;width:100%\"><br>#{html}"
-    end
-
-    def api_method_params
-      return { text: @newsletter.body } if @newsletter.picture_link.blank?
-
-      {
-        photo: @newsletter.picture_link,
-        caption: @newsletter.body,
-      }
+      Telegram::Bot.call 'sendPhoto', form_data:
     end
   end
 end

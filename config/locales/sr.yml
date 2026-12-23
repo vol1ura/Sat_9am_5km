@@ -134,7 +134,7 @@ sr:
         updated_at: ažuriran
       newsletter:
         body: text
-        picture_link: link do slike
+        picture: slika
         sent_count: poslato
         created_at: stvorena
         updated_at: ažurirano

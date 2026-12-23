@@ -20,9 +20,23 @@ RSpec.describe Notification::Newsletter do
 
   context 'with image' do
     let(:telegram_method) { 'sendPhoto' }
-    let(:newsletter) { create(:newsletter, picture_link: Faker::Internet.url(host: 'test.com', path: '/pic.png')) }
+    let(:newsletter) { create(:newsletter, :with_picture) }
 
     it_behaves_like 'successfully sends newsletter'
+  end
+
+  context 'with image and long body' do
+    let(:telegram_method) { 'sendPhoto' }
+    let(:newsletter) { create(:newsletter, :with_picture, body: 'a' * 1025) }
+    let!(:message_request) do
+      stub_request(:post, %r{https://api\.telegram\.org/bot#{bot_token}/sendMessage})
+    end
+
+    it 'sends photo and message separately' do
+      expect { described_class.call newsletter, user }.to change(newsletter, :sent_count).by(1)
+      expect(request).to have_been_requested
+      expect(message_request).to have_been_requested
+    end
   end
 
   context 'when user has email' do
