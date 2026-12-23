@@ -8,7 +8,7 @@ class CupController < ApplicationController
   before_action :authenticate_user!
 
   def authorize
-    athlete = Athlete.includes(:event).find_by(user_id: current_user.id)
+    athlete = Athlete.eager_load(:event, user: { image_attachment: :blob }).find_by(user_id: current_user.id)
     return redirect_to(root_path, alert: t('cup.missing_athlete')) unless athlete
 
     token = ::Cup::SsoToken.build(payload_for(athlete))
@@ -32,13 +32,14 @@ class CupController < ApplicationController
   end
 
   def payload_for(athlete)
+    image = athlete.user.image
     {
       user_id: current_user.id,
       athlete_id: athlete.id,
       name: athlete.name,
       gender: athlete.gender,
       home_event_code: athlete.event&.code_name,
-      avatar_url: current_user.image.attached? ? url_for(current_user.image.variant(:web)) : nil,
+      avatar_url: image.attached? ? url_for(image.variant(:web)) : nil,
       jti: SecureRandom.uuid,
       state: state,
       exp: 60.seconds.from_now.to_i,
