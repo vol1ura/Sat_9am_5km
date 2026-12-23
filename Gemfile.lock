@@ -125,7 +125,7 @@ GEM
       racc
     browser (6.2.0)
     builder (3.3.0)
-    bullet (8.1.0)
+    bullet (8.3.1)
       activesupport (>= 3.0.0)
       uniform_notifier (~> 1.11)
     bundler-audit (0.9.3)
@@ -185,7 +185,7 @@ GEM
       devise (>= 5.0.0)
       rails-i18n
     diff-lcs (1.6.2)
-    drb (2.3.0)
+    drb (2.3.1)
     ed25519 (1.4.0)
     erb (6.1.0)
     erubi (1.13.1)
@@ -580,7 +580,7 @@ GEM
     unicode-display_width (3.3.0)
       unicode-emoji (~> 4.3)
     unicode-emoji (4.3.0)
-    uniform_notifier (1.18.0)
+    uniform_notifier (1.18.1)
     uri (1.1.4)
     useragent (0.16.11)
     vcr (6.4.1)
