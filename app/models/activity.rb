@@ -9,11 +9,13 @@ class Activity < ApplicationRecord
   has_many :results, dependent: :destroy
   has_many :athletes, through: :results
   has_many :volunteers, dependent: :destroy, inverse_of: :activity
+  has_many :volunteering_requests, dependent: :destroy
 
   validates :date, presence: true
   validates :token, uniqueness: true, allow_nil: true
   validates_associated :volunteers, if: :will_save_change_to_date?
 
+  before_update(if: :will_save_change_to_date?) { volunteering_requests.destroy_all }
   after_commit :postprocessing, if: :saved_change_to_published?
 
   scope :published, -> { where(published: true) }

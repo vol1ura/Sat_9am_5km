@@ -55,6 +55,17 @@ ActiveAdmin.register Volunteer do
   end
 
   action_item(
+    :volunteering_requests,
+    only: :index,
+    if: proc { can?(:read, VolunteeringRequest.new(activity:)) },
+  ) do
+    link_to(
+      "Заявки на волонтёрство (#{activity.volunteering_requests.pending.count})",
+      admin_activity_volunteering_requests_path(activity),
+    )
+  end
+
+  action_item(
     :volunteering_positions,
     only: :index,
     if: proc do

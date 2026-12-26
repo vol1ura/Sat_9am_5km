@@ -109,6 +109,15 @@ sr:
         successful: 'Volontiranje uspešno dodato'
       update:
         successful: 'Podaci o volonteru %{volunteer_name} uspešno ažurirani'
+    volunteering_requests:
+      index:
+        title: 'Prijave za volontiranje — %{date}'
+      accept:
+        success: Prijava je prihvaćena, a učesnik dodat u spisak. Obaveštenje je poslato.
+      reject:
+        success: Prijava je odbijena. Učesnik je obavešten.
+      destroy:
+        success: Odbijena prijava je obrisana. Učesnik može ponovo da se prijavi za ovu ulogu.
     permissions: Ovlašćenja
   results:
     explanation:
@@ -342,6 +351,12 @@ sr:
         new_model: Dodaj u tim
         edit_model: Izmeni člana tima
         delete_model: Obriši iz tima
+      volunteering_request:
+        scopes:
+          pending: Čekaju odluku
+          accepted: Prihvaćene
+          rejected: Odbijene
+          all: Sve
     scopes:
       all: Svi
       admin: Admini

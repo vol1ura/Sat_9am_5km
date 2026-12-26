@@ -22,6 +22,9 @@ en:
       volunteering_position:
         one: position
         other: Volunteering Positions
+      volunteering_request:
+        one: volunteer application
+        other: Volunteer Applications
       contact:
         one: contact
         other: Contacts
@@ -175,6 +178,14 @@ en:
         role: role
         roles:
           <<: *volunteer_roles
+      volunteering_request:
+        athlete: participant
+        role: role
+        comment: comment
+        status: status
+        reviewed_at: decision
+        created_at: submitted
+        actions: actions
       contact:
         new_model: 'Add contact'
         edit_model: 'Edit contact'
@@ -371,6 +382,7 @@ en:
       dimension_width_not_less_than_or_equal_to: width must be less than or equal to %{length} pixels
       dimension_height_not_less_than_or_equal_to: height must be less than or equal to %{length} pixels
       file_size_not_between: 'file size must be between %{min} and %{max} (current size: %{file_size})'
+      single_active_volunteering_request_per_date: there is already an active application for this date
       more_than_one_volunteering: cannot hold more than one volunteering position on the same day
       more_than_one_trophy: cannot have more than one badge of the same type
       content_type_invalid:
@@ -1224,15 +1236,74 @@ en:
       description: 'Volunteering information. Table with volunteering schedule and required positions for "%{event}" run on %{date}.'
       closest_date: closest dates
       acknowledgements: We'll be very grateful if you can provide volunteer assistance. You can choose an interesting and feasible activity for yourself that will allow you to express yourself, support friends, and have a great time.
-      about_roster_html: 'Below you can see the list of <em>required positions</em>, as well as see which ones are already taken.'
-      how_to_participate_html: 'To sign up, just write in our <a href="%{tg_chat_link}" target="_blank" rel="noopener">Telegram chat</a>.'
+      about_roster_html: 'Below you can see the <em>required positions</em>, free spots and submit an application. You can submit only one application per date.'
+      how_to_participate_html: 'After you submit an application, the organizers will review it and send you a decision. For roles marked “Sign up via organizers” and for any questions, write to our <a href="%{tg_chat_link}" target="_blank" rel="noopener">Telegram chat</a>.'
       additional_positions: In addition, sometimes run directors decide to recruit additional volunteers - follow the news, or ask directly in the chat.
       main_title: Volunteering Schedule
       main_page: Main Page
       role: Role
       volunteer: Volunteer
+      confirm:
+        cancel: Cancel
+        comment_label: Comment
+        comment_placeholder: Optional — e.g. preferred time or relevant experience
+        comment_hint: Only organizers can see this comment.
+      viewer_status:
+        staff_pending:
+          one: 'There is %{count} volunteer application right now — you can accept or reject it.'
+          other: 'There are %{count} volunteer applications right now — you can accept or reject them.'
+        login_to_apply: To apply for a volunteer position, please sign in.
+        login: Sign in
+        complete_profile: To apply, please complete your participant profile.
+        own_pending: Your application for the %{role} role is awaiting review by the organizers.
+        own_accepted: Your application for the %{role} role has been accepted.
+        other_pending_html: 'You already have an application on %{date}: %{event_link}, %{role} role. While it is under review, you cannot submit another application for this date.'
+        other_accepted_html: 'Your application for the %{role} role at %{event_link} on %{date} has already been accepted.'
+        already_volunteer_html: 'You have been added to the volunteer team for this date. Download the "S95 Volunteer App" mobile app %{app_link} to track upcoming volunteering sessions.'
+        rejected_roles: 'Applications for these roles were rejected: %{roles}. You cannot apply for them again, but you can choose another free position.'
     volunteer:
-      confirm_delete: Free position %{role} (%{name})?
+      release: Free
+      release_confirm_title: Free position?
+      confirm_delete: You are about to free the %{role} position (%{name}).
+      apply: Sign up
+      withdraw: Withdraw
+      accept: Accept
+      reject: Reject
+      your_volunteering_request: Your application
+      volunteering_request_pending: Application under review
+      manual_signup: Sign up via organizers
+      volunteering_request_rejected: Application rejected
+      apply_confirm_title: Submit application?
+      apply_confirm_message: 'Submit an application for the "%{role}" volunteer position?'
+      accept_confirm_title: Accept application?
+      accept_confirm_message: 'You are about to accept %{name}''s application for the %{role} position. The participant will be notified, and the decision cannot be changed.'
+      reject_confirm_title: Reject application?
+      reject_confirm_message: 'You are about to reject %{name}''s application for the %{role} position. The participant will be notified, and the spot will become available to others.'
+      withdraw_confirm_title: Withdraw application?
+      withdraw_confirm_message: 'Withdraw the application for the %{role} position? The spot will become available again.'
+  volunteering_requests:
+    create:
+      success: Application submitted. The organizers will review it and send you a notification.
+    destroy:
+      success: Application withdrawn.
+    accept:
+      success: Application accepted and the participant added to the roster. Notification sent.
+    reject:
+      success: Application rejected. The participant has been notified.
+    errors:
+      invalid_role: Could not determine the volunteer role.
+      manual_only: Sign-up for this role is handled by the organizers.
+      not_available: Applications for this position are currently unavailable.
+      no_athlete: To apply, please create a participant profile.
+      role_unavailable: This volunteer position is no longer available.
+      date_busy: You already have an application or a volunteer assignment on this date. Only one application per date is allowed.
+      already_volunteer: You are already a volunteer on this date.
+      role_rejected: Your application for this role has already been rejected. You can choose another role.
+      position_taken: All spots for this role are already taken.
+      not_owner: You can only withdraw your own application.
+      not_pending: The application has already been reviewed and cannot be changed.
+      not_rejected: Only rejected applications can be deleted.
+
   volunteers:
     edit:
       comment_placeholder: Comment
@@ -1364,6 +1435,30 @@ en:
         %{first_name}, hello!
         Thank you for volunteering at your %{number} S95 run %{event_name}.
         S95 runs entirely depend on volunteer contribution, and we're very grateful for your help.
+    volunteering_request:
+      accepted: |
+        Hello %{first_name}!
+
+        We have great news: your application for the *%{volunteer_role}* volunteer position at *%{event_name}* (%{activity_date}) has been approved. We are delighted to have you with us!
+
+        Thank you for offering your time to support the runners. Your help makes our runs warmer and friendlier.
+
+        You can see the team in the [volunteering schedule](%{roster_link}).
+
+        See you at the run!
+        With love,
+        the S95 team.
+      rejected: |
+        Hello %{first_name}!
+
+        Unfortunately, we cannot accept your application for the *%{volunteer_role}* position at *%{event_name}* (%{activity_date}): the spots for this role are already filled.
+
+        We are sorry we could not include you in the team this time. We sincerely thank you for wanting to support the run — it means a lot to us.
+
+        We would be glad to see you as a volunteer in other positions or on other dates: [volunteering schedule](%{roster_link}).
+
+        With love,
+        the S95 team.
     badge:
       base: All your badges and results can be viewed [here](%{athlete_url}).
       rage_expiration: |

@@ -109,6 +109,15 @@ en:
         successful: 'Volunteering successfully added'
       update:
         successful: 'Volunteering data for %{volunteer_name} successfully updated'
+    volunteering_requests:
+      index:
+        title: 'Volunteer Applications — %{date}'
+      accept:
+        success: Application accepted and the participant added to the roster. Notification sent.
+      reject:
+        success: Application rejected. The participant has been notified.
+      destroy:
+        success: Rejected application deleted. The participant can apply for this role again.
     permissions: Permissions
   results:
     explanation:
@@ -336,6 +345,12 @@ en:
         new_model: Add to Team
         edit_model: Edit Team Member
         delete_model: Delete from Team
+      volunteering_request:
+        scopes:
+          pending: Pending
+          accepted: Accepted
+          rejected: Rejected
+          all: All
     scopes:
       all: All
       admin: Admins

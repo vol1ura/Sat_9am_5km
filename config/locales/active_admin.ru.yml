@@ -109,6 +109,15 @@ ru:
         successful: 'Волонтёрство успешно добавлено'
       update:
         successful: 'Данные о волонтёрстве %{volunteer_name} успешно обновлены'
+    volunteering_requests:
+      index:
+        title: 'Заявки на волонтёрство — %{date}'
+      accept:
+        success: Заявка принята, участник добавлен в ростер. Уведомление отправлено.
+      reject:
+        success: Заявка отклонена. Участник получил уведомление.
+      destroy:
+        success: Отклонённая заявка удалена. Участник снова может подать заявку на эту роль.
     permissions: Полномочия
   results:
     explanation:
@@ -340,6 +349,12 @@ ru:
         new_model: Добавить в команду
         edit_model: Изменить члена команды
         delete_model: Удалить из команды
+      volunteering_request:
+        scopes:
+          pending: Ожидают решения
+          accepted: Принятые
+          rejected: Отклонённые
+          all: Все
     scopes:
       all: Все
       admin: Админы

@@ -1,9 +1,4 @@
-<dialog
-  id="<%= @id %>"
-  data-controller="dialog"
-  class="fixed inset-0 z-50 m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border border-line bg-surface p-0 text-ink shadow-xl backdrop:bg-black/40 open:animate-in"
-  aria-labelledby="<%= @id %>-title"
->
+<%= content_tag :dialog, dialog_options do %>
   <div class="flex items-center justify-between border-b border-line px-4 py-3">
     <h2 id="<%= @id %>-title" class="font-display text-lg">
       <%= title %>
@@ -19,4 +14,4 @@
   <div class="p-4">
     <%= content %>
   </div>
-</dialog>
+<% end %>

@@ -104,10 +104,42 @@ module Athletes
       now = Time.current
       Result.where(athlete_id: @ids).update_all(athlete_id: athlete.id, updated_at: now)
       Volunteer.where(athlete_id: @ids).update_all(athlete_id: athlete.id, updated_at: now)
+      merge_volunteering_requests!
       Activity.where(id: activity_ids).touch_all # invalidate cache
       update_all_trophies!
       Athlete.where(id: @ids).excluding(athlete).destroy_all
       athlete.save!
+    end
+
+    def merge_volunteering_requests!
+      existing_keys = athlete.volunteering_requests.pluck(:activity_id, :role).to_set
+      active_dates = athlete.volunteering_requests.active.joins(:activity).pluck('activities.date').to_set
+      transferred_ids = source_volunteering_requests.filter_map do |volunteering_request|
+        next unless transferable_volunteering_request?(volunteering_request, existing_keys, active_dates)
+
+        existing_keys << [volunteering_request.activity_id, volunteering_request.role]
+        active_dates << volunteering_request.date if volunteering_request.active?
+        volunteering_request.id
+      end
+
+      return if transferred_ids.empty?
+
+      VolunteeringRequest.where(id: transferred_ids).update_all(athlete_id: athlete.id, updated_at: Time.current)
+    end
+
+    def source_volunteering_requests
+      VolunteeringRequest
+        .where(athlete_id: @ids)
+        .where.not(athlete_id: athlete.id)
+        .includes(:activity)
+        .order(:created_at, :id)
+    end
+
+    def transferable_volunteering_request?(volunteering_request, existing_keys, active_dates)
+      return false if existing_keys.include?([volunteering_request.activity_id, volunteering_request.role])
+      return false if volunteering_request.active? && active_dates.include?(volunteering_request.date)
+
+      true
     end
 
     def update_all_trophies!

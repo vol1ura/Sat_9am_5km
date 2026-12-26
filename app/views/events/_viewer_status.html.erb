@@ -1,0 +1,66 @@
+<% viewer = roster.viewer %>
+<% if viewer.staff? %>
+  <% pending_count = roster.pending_volunteering_requests_count %>
+  <% if pending_count.positive? %>
+    <div class="my-4 space-y-2">
+      <div class="flex items-start gap-2 rounded-lg border border-line bg-surface-elevated px-4 py-3 text-sm text-ink-muted">
+        <i class="fa-solid fa-circle-info mt-0.5 text-accent" aria-hidden="true"></i>
+        <span><%= t('events.volunteering.viewer_status.staff_pending', count: pending_count) %></span>
+      </div>
+    </div>
+  <% end %>
+<% else %>
+  <div class="my-4 space-y-2">
+    <% if viewer.anonymous? %>
+      <div class="flex items-start gap-2 rounded-lg border border-line bg-surface-elevated px-4 py-3 text-sm text-ink-muted">
+        <i class="fa-solid fa-circle-info mt-0.5 text-accent" aria-hidden="true"></i>
+        <span>
+          <%= t('events.volunteering.viewer_status.login_to_apply') %>
+          <%= link_to t('events.volunteering.viewer_status.login'), new_user_session_path, class: 'font-medium text-accent hover:underline' %>
+        </span>
+      </div>
+    <% elsif viewer.athlete.nil? %>
+      <div class="flex items-start gap-2 rounded-lg border border-line bg-surface-elevated px-4 py-3 text-sm text-ink-muted">
+        <i class="fa-solid fa-circle-info mt-0.5 text-accent" aria-hidden="true"></i>
+        <span><%= t('events.volunteering.viewer_status.complete_profile') %></span>
+      </div>
+    <% elsif viewer.active_volunteering_request %>
+      <% volunteering_request = viewer.active_volunteering_request %>
+      <% volunteering_request_activity = volunteering_request.activity %>
+      <% role = human_volunteer_role(volunteering_request.role) %>
+      <div class="flex items-start gap-2 rounded-lg border border-line bg-surface-elevated px-4 py-3 text-sm text-ink-muted">
+        <i class="fa-solid fa-circle-info mt-0.5 text-accent" aria-hidden="true"></i>
+        <span>
+          <% if volunteering_request_activity.id == activity.id %>
+            <% if volunteering_request.pending? %>
+              <%= t('events.volunteering.viewer_status.own_pending', role:) %>
+            <% else %>
+              <%= t('events.volunteering.viewer_status.own_accepted', role:) %>
+            <% end %>
+          <% else %>
+            <% event_link = link_to(volunteering_request_activity.event_name, volunteering_event_path(volunteering_request_activity.event.code_name, activity_id: volunteering_request_activity.id), class: 'font-medium text-accent hover:underline') %>
+            <% if volunteering_request.pending? %>
+              <%= t('events.volunteering.viewer_status.other_pending_html', event_link: event_link, role: role, date: l(activity.date, format: :brief)) %>
+            <% else %>
+              <%= t('events.volunteering.viewer_status.other_accepted_html', event_link: event_link, role: role, date: l(activity.date, format: :brief)) %>
+            <% end %>
+          <% end %>
+        </span>
+      </div>
+    <% elsif viewer.volunteer %>
+      <% app_url = root_url(anchor: 'app') %>
+      <% app_link = link_to(app_url, app_url, class: 'font-medium text-accent hover:underline', target: '_blank', rel: 'noopener') %>
+      <div class="flex items-start gap-2 rounded-lg border border-line bg-surface-elevated px-4 py-3 text-sm text-ink-muted">
+        <i class="fa-solid fa-circle-info mt-0.5 text-accent" aria-hidden="true"></i>
+        <span><%= t('events.volunteering.viewer_status.already_volunteer_html', app_link:) %></span>
+      </div>
+    <% end %>
+    <% if viewer.rejected_roles.any? %>
+      <% rejected_roles = viewer.rejected_roles.map { |role| human_volunteer_role(role) }.join(', ') %>
+      <div class="flex items-start gap-2 rounded-lg border border-line bg-surface-elevated px-4 py-3 text-sm text-ink-muted">
+        <i class="fa-solid fa-circle-info mt-0.5 text-accent" aria-hidden="true"></i>
+        <span><%= t('events.volunteering.viewer_status.rejected_roles', roles: rejected_roles) %></span>
+      </div>
+    <% end %>
+  </div>
+<% end %>

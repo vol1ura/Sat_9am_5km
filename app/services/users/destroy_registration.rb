@@ -10,8 +10,9 @@ module Users
       athlete = @user.athlete
 
       @user.destroy!
-
       return unless athlete
+
+      athlete.volunteering_requests.destroy_all
       return if athlete.results.exists? || Volunteer.exists?(athlete:)
 
       athlete.destroy!

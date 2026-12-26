@@ -41,6 +41,7 @@ class Ability
     else
       can action.to_sym, subject_class.constantize, permission_param(subject_class, permissions)
       can :new, subject_class.constantize if action.in?(%w[manage create])
+      can action.to_sym, VolunteeringRequest, permission_param(subject_class, permissions) if subject_class == 'Volunteer'
     end
   end
 
