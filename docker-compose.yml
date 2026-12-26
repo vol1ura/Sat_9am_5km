@@ -3,13 +3,15 @@ services:
   web:
     build:
       context: .
+      args:
+        S95_UID: "${S95_UID:-1000}"
+        S95_GID: "${S95_GID:-1000}"
     volumes:
       - .:/usr/src
-      - ./deploy/.ssh:/root/.ssh
-      - /usr/src/node_modules
+      - node_modules:/usr/src/node_modules
     tmpfs:
-      - /usr/src/tmp/pids
-      - /usr/src/tmp/cache
+      - /usr/src/tmp/pids:mode=0755,uid=${S95_UID:-1000},gid=${S95_GID:-1000}
+      - /usr/src/tmp/cache:mode=0755,uid=${S95_UID:-1000},gid=${S95_GID:-1000}
     tty: true
     stdin_open: true
     ports:
@@ -36,5 +38,6 @@ services:
       - redis:/data
 
 volumes:
+  node_modules:
   postgres:
   redis:
