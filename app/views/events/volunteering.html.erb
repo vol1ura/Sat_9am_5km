@@ -37,43 +37,42 @@
     <% end %>
   </div>
 
-  <div class="data-table-shell">
-  <table class="data-table sm:table-fixed">
-    <thead>
-      <tr>
-        <th><%= t '.role' %></th>
-        <th><%= t '.volunteer' %></th>
-      </tr>
-    </thead>
-    <% if @activity %>
-      <tbody data-turbo-prefetch="false">
-        <%
-          all_volunteers = @activity.volunteers.includes(:athlete).to_a
-          volunteering_positions = @event.volunteering_positions.order(:rank).to_a
-          volunteering_positions_roles = volunteering_positions.map(&:role)
-        %>
-        <% volunteering_positions.each do |position| %>
-          <% volunteers = all_volunteers.select { |v| v.role == position.role }.sort_by { |v| v.comment.to_s } %>
-          <% [position.number, volunteers.size].max.times.each do |i| %>
-            <%
-              volunteer = volunteers[i]
-              idx = "#{position.role}-#{i}-#{@activity.id}"
-            %>
+  <% if @roster %>
+    <div data-controller="confirm-form">
+      <%= render 'viewer_status', roster: @roster, activity: @activity %>
+
+      <div class="data-table-shell">
+        <table class="data-table sm:table-fixed">
+          <thead>
             <tr>
-              <td><%= render partial: 'role', locals: { volunteer: volunteer, role: position.role, idx: idx } %></td>
-              <td><%= render partial: 'volunteer', locals: { volunteer: volunteer, role: position.role, idx: idx, activity: @activity } %></td>
+              <th><%= t '.role' %></th>
+              <th><%= t '.volunteer' %></th>
             </tr>
-          <% end %>
-        <% end %>
-        <% all_volunteers.reject { |v| v.role.in?(volunteering_positions_roles) }.sort_by { |v| [v.role, v.comment.to_s] }.each do |volunteer| %>
-          <% idx = "#{volunteer.role}-#{volunteer.id}-#{@activity.id}" %>
-          <tr>
-            <td><%= render partial: 'role', locals: { volunteer: volunteer, role: volunteer.role, idx: idx } %></td>
-            <td><%= render partial: 'volunteer', locals: { volunteer: volunteer, role: volunteer.role, idx: idx, activity: @activity } %></td>
-          </tr>
-        <% end %>
-      </tbody>
-    <% end %>
-  </table>
-  </div>
+          </thead>
+          <tbody data-turbo-prefetch="false">
+            <% @roster.role_groups.each do |group| %>
+              <% group.slots.each do |slot| %>
+                <% idx = "#{group.role}-#{slot.index}-#{@activity.id}" %>
+                <tr>
+                  <td><%= render partial: 'role', locals: { volunteer: slot.volunteer, role: group.role, idx: idx } %></td>
+                  <td>
+                    <%= render partial: 'volunteer', locals: {
+                          volunteer: slot.volunteer,
+                          volunteering_request: slot.volunteering_request,
+                          cell_state: slot.state || slot.kind,
+                          role: group.role,
+                          idx: idx,
+                          activity: @activity,
+                        } %>
+                  </td>
+                </tr>
+              <% end %>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+
+      <%= render 'volunteering_request_confirm_modal' %>
+    </div>
+  <% end %>
 <% end %>

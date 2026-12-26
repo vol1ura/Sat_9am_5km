@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -340,6 +340,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
     t.check_constraint "rank >= 1", name: "chk_volunteering_positions_rank"
   end
 
+  create_table "volunteering_requests", force: :cascade do |t|
+    t.bigint "activity_id", null: false
+    t.bigint "athlete_id", null: false
+    t.integer "role", null: false
+    t.text "comment"
+    t.integer "status", default: 0, null: false
+    t.bigint "volunteer_id"
+    t.bigint "reviewed_by_id"
+    t.datetime "reviewed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["activity_id", "status"], name: "index_volunteering_requests_on_activity_id_and_status"
+    t.index ["athlete_id", "activity_id", "role"], name: "index_volunteering_requests_on_athlete_activity_role", unique: true
+    t.index ["reviewed_by_id"], name: "index_volunteering_requests_on_reviewed_by_id"
+    t.index ["volunteer_id"], name: "index_volunteering_requests_on_volunteer_id"
+  end
+
   create_table "volunteers", force: :cascade do |t|
     t.integer "role", null: false
     t.bigint "activity_id", null: false
@@ -375,6 +392,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
   add_foreign_key "trophies", "badges"
   add_foreign_key "users", "countries"
   add_foreign_key "volunteering_positions", "events"
+  add_foreign_key "volunteering_requests", "activities"
+  add_foreign_key "volunteering_requests", "athletes"
+  add_foreign_key "volunteering_requests", "users", column: "reviewed_by_id", on_delete: :nullify
+  add_foreign_key "volunteering_requests", "volunteers", on_delete: :nullify
   add_foreign_key "volunteers", "activities"
   add_foreign_key "volunteers", "athletes"
 end

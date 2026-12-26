@@ -46,6 +46,15 @@ class EventsController < ApplicationController
 
     activity_id = params[:activity_id] || @activities.first&.id
     @activity = event_future_activities_dataset.find_by(id: activity_id) if activity_id
+    return unless @activity
+
+    staff = can?(:manage, VolunteeringRequest.new(activity: @activity)) || can?(:create, Volunteer.new(activity: @activity))
+    @roster = Events::VolunteerRoster.new(
+      activity: @activity,
+      event: @event,
+      current_user: current_user,
+      staff: staff,
+    )
   end
 
   def live; end

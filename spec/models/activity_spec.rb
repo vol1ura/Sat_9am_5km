@@ -20,6 +20,16 @@ RSpec.describe Activity do
       create(:activity, token: nil)
       expect(build(:activity, token: nil)).to be_valid
     end
+
+    it 'destroys all volunteering requests only when activity date changes' do
+      activity = create(:activity, date: Date.tomorrow, published: false)
+      create(:volunteering_request, activity:)
+      create(:volunteering_request, :rejected, activity: activity, role: 'timer')
+
+      expect { activity.update!(published: true) }.not_to change(VolunteeringRequest, :count)
+      expect { activity.update!(date: Date.tomorrow + 1.day) }
+        .to change(VolunteeringRequest, :count).by(-2)
+    end
   end
 
   describe '#leader_result' do

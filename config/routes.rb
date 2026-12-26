@@ -53,6 +53,12 @@ Rails.application.routes.draw do
     end
   end
   resources :volunteers, only: %i[new edit create update destroy]
+  resources :volunteering_requests, only: %i[create destroy] do
+    member do
+      patch :accept
+      patch :reject
+    end
+  end
   resources :badges, only: %i[index show] do
     collection do
       get :achievements

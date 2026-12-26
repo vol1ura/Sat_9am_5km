@@ -1,5 +1,8 @@
 <%= turbo_frame_tag "volunteer-#{idx}" do %>
-  <% if volunteer %>
+  <% volunteering_request = local_assigns[:volunteering_request] %>
+  <% cell_state = local_assigns[:cell_state] || (volunteer ? :volunteer : :empty) %>
+  <% case cell_state %>
+  <% when :volunteer %>
     <span class="inline-flex w-full flex-nowrap items-center gap-2">
       <% if can?(:manage, volunteer) && can?(:read, activity) %>
         <%= link_to volunteer.name, edit_volunteer_path(volunteer, idx:) %>
@@ -7,14 +10,107 @@
         <%= link_to volunteer.name, athlete_path(volunteer.athlete), data: { turbo: false } %>
       <% end %>
       <% if can?(:destroy, volunteer) %>
-        <%= link_to volunteer_path(volunteer, idx:), class: 'text-danger ms-auto md:ms-0', data: { turbo_method: :delete, turbo_confirm: t('.confirm_delete', role: human_volunteer_role(role), name: volunteer.name) } do %>
-          <i class="fa-solid fa-xmark"></i>
-        <% end %>
+        <%= render Ui::IconLinkComponent.new(
+              href: volunteer_path(volunteer, idx:),
+              icon: 'xmark',
+              label: t('.release'),
+              tone: :danger,
+              class: 'ms-auto md:ms-0',
+              data: {
+                action: 'click->confirm-form#open',
+                confirm_form_url_param: volunteer_path(volunteer, idx:),
+                confirm_form_method_param: 'delete',
+                confirm_form_title_param: t('.release_confirm_title'),
+                confirm_form_message_param: t('.confirm_delete', role: human_volunteer_role(role), name: volunteer.name),
+                confirm_form_confirm_label_param: t('.release'),
+                confirm_form_danger_param: true,
+              },
+            ) %>
       <% end %>
     </span>
-  <% elsif can?(:create, Volunteer) && can?(:read, activity) %>
-    <%= link_to new_volunteer_path(activity_id: activity.id, role: role, idx: idx) do %>
-      <i class="fa-solid fa-user-plus"></i>
+  <% when :pending %>
+    <% own_volunteering_request = current_user&.athlete&.id == volunteering_request.athlete_id %>
+    <span class="inline-flex w-full flex-wrap items-center gap-2">
+      <%= link_to volunteering_request.athlete.name, athlete_path(volunteering_request.athlete), data: { turbo: false } %>
+      <%= render Ui::BadgeComponent.new(
+            variant: own_volunteering_request ? :brand : :default,
+            label: own_volunteering_request ? t('.your_volunteering_request') : t('.volunteering_request_pending'),
+          ) %>
+      <% if own_volunteering_request && volunteering_request.pending? %>
+        <%= render Ui::IconLinkComponent.new(
+              href: volunteering_request_path(volunteering_request),
+              icon: 'arrow-rotate-left',
+              label: t('.withdraw'),
+              tone: :danger,
+              data: {
+                action: 'click->confirm-form#open',
+                confirm_form_url_param: volunteering_request_path(volunteering_request),
+                confirm_form_method_param: 'delete',
+                confirm_form_title_param: t('.withdraw_confirm_title'),
+                confirm_form_message_param: t('.withdraw_confirm_message', role: human_volunteer_role(role)),
+                confirm_form_confirm_label_param: t('.withdraw'),
+                confirm_form_danger_param: true,
+              },
+            ) %>
+      <% end %>
+      <% if can?(:manage, volunteering_request) %>
+        <span class="ms-auto inline-flex items-center gap-2 md:ms-0">
+          <%= render Ui::IconLinkComponent.new(
+                href: accept_volunteering_request_path(volunteering_request),
+                icon: 'check',
+                label: t('.accept'),
+                tone: :success,
+                data: {
+                  action: 'click->confirm-form#open',
+                  confirm_form_url_param: accept_volunteering_request_path(volunteering_request),
+                  confirm_form_method_param: 'patch',
+                  confirm_form_title_param: t('.accept_confirm_title'),
+                  confirm_form_message_param: t('.accept_confirm_message', role: human_volunteer_role(role), name: volunteering_request.athlete.name),
+                  confirm_form_confirm_label_param: t('.accept'),
+                },
+              ) %>
+          <%= render Ui::IconLinkComponent.new(
+                href: reject_volunteering_request_path(volunteering_request),
+                icon: 'xmark',
+                label: t('.reject'),
+                tone: :danger,
+                data: {
+                  action: 'click->confirm-form#open',
+                  confirm_form_url_param: reject_volunteering_request_path(volunteering_request),
+                  confirm_form_method_param: 'patch',
+                  confirm_form_title_param: t('.reject_confirm_title'),
+                  confirm_form_message_param: t('.reject_confirm_message', role: human_volunteer_role(role), name: volunteering_request.athlete.name),
+                  confirm_form_confirm_label_param: t('.reject'),
+                  confirm_form_danger_param: true,
+                },
+              ) %>
+        </span>
+      <% end %>
+    </span>
+  <% when :apply %>
+    <%= link_to(
+          t('.apply'),
+          volunteering_requests_path(activity_id: activity.id, role: role),
+          class: 'rounded-sm font-medium text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
+          data: {
+            action: 'click->confirm-form#open',
+            confirm_form_url_param: volunteering_requests_path(activity_id: activity.id, role: role),
+            confirm_form_method_param: 'post',
+            confirm_form_title_param: t('.apply_confirm_title'),
+            confirm_form_message_param: t('.apply_confirm_message', role: human_volunteer_role(role)),
+            confirm_form_comment_param: true,
+            confirm_form_confirm_label_param: t('.apply'),
+          },
+        ) %>
+  <% when :manual %>
+    <span class="text-sm text-ink-muted"><%= t('.manual_signup') %></span>
+  <% when :rejected %>
+    <span class="text-sm text-ink-muted"><%= t('.volunteering_request_rejected') %></span>
+  <% when :empty %>
+    <% if can?(:create, Volunteer) && can?(:read, activity) %>
+      <%= link_to new_volunteer_path(activity_id: activity.id, role: role, idx: idx) do %>
+        <i class="fa-solid fa-user-plus"></i>
+      <% end %>
     <% end %>
   <% end %>
 <% end %>

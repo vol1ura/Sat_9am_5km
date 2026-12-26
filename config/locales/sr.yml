@@ -26,6 +26,11 @@ sr:
         few: pozicije
         many: pozicija
         other: Volonterske pozicije
+      volunteering_request:
+        one: prijava za volontiranje
+        few: prijave za volontiranje
+        many: prijava za volontiranje
+        other: Prijave za volontiranje
       contact:
         one: kontakt
         other: Kontakti
@@ -183,6 +188,14 @@ sr:
         role: uloga
         roles:
           <<: *volunteer_roles
+      volunteering_request:
+        athlete: sportista
+        role: uloga
+        comment: komentar
+        status: status
+        reviewed_at: odluka
+        created_at: podneta
+        actions: akcije
       contact:
         new_model: 'Dodaj kontakt'
         edit_model: 'Izmeni kontakt'
@@ -402,6 +415,7 @@ sr:
       dimension_width_not_less_than_or_equal_to: širina mora biti manja ili jednaka %{length} piksela
       dimension_height_not_less_than_or_equal_to: visina mora biti manja ili jednaka %{length} piksela
       file_size_not_between: 'veličina fajla mora biti od %{min} do %{max} (trenutna veličina: %{file_size})'
+      single_active_volunteering_request_per_date: već postoji aktivna prijava za ovaj datum
       more_than_one_volunteering: ne može obavljati više od jedne volonterske pozicije u istom danu
       more_than_one_trophy: ne može imati više od jedne nagrade istog tipa
       content_type_invalid:
@@ -1286,15 +1300,76 @@ sr:
       description: 'Informacije o volontiranju. Tabela sa rasporedom volontiranja i potrebnim pozicijama za trku "%{event}" na %{date}.'
       closest_date: najbliži datum
       acknowledgements: Bili bismo vam veoma zahvalni ako nam možete pružiti volontersku pomoć. Možete odabrati zanimljivu i jaku aktivnost za svakoga koja će vam omogućiti da se otkrijete, podržite prijatelje, odlično se zabavite.
-      about_roster_html: 'Ispod možete pogledati listu <em>obaveznih pozicija</em>, kao i videti koje su već izabrane.'
-      how_to_participate_html: 'Da biste se prijavili, samo napišite u naš <a href="%{tg_chat_link}" target="_blank" rel="noopener" >Telegram Chat</a>.'
+      about_roster_html: 'Ispod možete pogledati <em>obavezne pozicije</em>, slobodna mesta i poslati prijavu. Za jedan datum možete poslati samo jednu prijavu.'
+      how_to_participate_html: 'Nakon što pošaljete prijavu, organizatori će je pregledati i poslati vam obaveštenje o odluci. Za uloge sa oznakom „Prijava preko organizatora“ i za sva pitanja pišite u naš <a href="%{tg_chat_link}" target="_blank" rel="noopener">Telegram chat</a>.'
       additional_positions: Osim toga, ponekad rukovodioci trka donose odluku o regrutovanju dodatnih volontera - pratite vesti ili pitajte direktno u ćaskanju.
       main_title: Grafik volontiranja
       main_page: Glavna
       role: Uloga
       volunteer: Volonter
+      confirm:
+        cancel: Otkaži
+        comment_label: Komentar
+        comment_placeholder: Opciono — na primer, željeno vreme ili iskustvo
+        comment_hint: Komentar će videti samo organizatori.
+      viewer_status:
+        staff_pending:
+          one: 'Trenutno postoji %{count} prijava za volontiranje — možete je prihvatiti ili odbiti.'
+          few: 'Trenutno postoje %{count} prijave za volontiranje — možete ih prihvatiti ili odbiti.'
+          many: 'Trenutno postoji %{count} prijava za volontiranje — možete ih prihvatiti ili odbiti.'
+          other: 'Trenutno postoji %{count} prijava za volontiranje — možete ih prihvatiti ili odbiti.'
+        login_to_apply: Da biste se prijavili za volontersku poziciju, prijavite se na nalog.
+        login: Prijavite se
+        complete_profile: Da biste poslali prijavu, popunite profil učesnika.
+        own_pending: Vaša prijava za ulogu „%{role}“ čeka odluku organizatora.
+        own_accepted: Vaša prijava za ulogu „%{role}“ je prihvaćena.
+        other_pending_html: 'Na datum %{date} već ste poslali prijavu: %{event_link}, uloga „%{role}“. Dok je ona na pregledu, ne možete poslati drugu prijavu za taj datum.'
+        other_accepted_html: 'Vaša prijava za %{event_link} na ulogu „%{role}“ (%{date}) je već prihvaćena.'
+        already_volunteer_html: 'Dodati ste u volonterski tim za ovaj datum. Preuzmite mobilnu aplikaciju „Volonter S95“ %{app_link} da biste pratili predstojeća volontiranja.'
+        rejected_roles: 'Prijave za uloge (%{roles}) su odbijene. Ne možete se ponovo prijaviti za njih, ali možete izabrati drugu slobodnu poziciju.'
     volunteer:
-      confirm_delete: Osloboditi poziciju %{role} (%{name})?
+      release: Osloboditi
+      release_confirm_title: Osloboditi poziciju?
+      confirm_delete: Upravo ćete osloboditi poziciju %{role} (%{name}).
+      apply: Prijavi se
+      withdraw: Povuci
+      accept: Prihvati
+      reject: Odbij
+      your_volunteering_request: Vaša prijava
+      volunteering_request_pending: Prijava na pregledu
+      manual_signup: Prijava preko organizatora
+      volunteering_request_rejected: Prijava odbijena
+      apply_confirm_title: Poslati prijavu?
+      apply_confirm_message: 'Poslati prijavu za volontersku poziciju "%{role}"?'
+      accept_confirm_title: Prihvatiti prijavu?
+      accept_confirm_message: 'Upravo ćete prihvatiti prijavu %{name} za poziciju „%{role}“. Učesnik će dobiti obaveštenje, a odluka se neće moći promeniti.'
+      reject_confirm_title: Odbiti prijavu?
+      reject_confirm_message: 'Upravo ćete odbiti prijavu %{name} za poziciju „%{role}“. Učesnik će dobiti obaveštenje, a mesto će postati slobodno za druge.'
+      withdraw_confirm_title: Povući prijavu?
+      withdraw_confirm_message: 'Povući prijavu za poziciju „%{role}“? Mesto će ponovo postati slobodno.'
+  volunteering_requests:
+    create:
+      success: Prijava je poslata. Organizatori će je pregledati i poslati vam obaveštenje.
+    destroy:
+      success: Prijava je povučena.
+    accept:
+      success: Prijava je prihvaćena, a učesnik dodat u spisak. Obaveštenje je poslato.
+    reject:
+      success: Prijava je odbijena. Učesnik je obavešten.
+    errors:
+      invalid_role: Nije moguće odrediti volontersku ulogu.
+      manual_only: Prijava za ovu ulogu ide preko organizatora.
+      not_available: Prijave za ovu poziciju trenutno nisu dostupne.
+      no_athlete: Da biste poslali prijavu, napravite profil učesnika.
+      role_unavailable: Ova volonterska pozicija više nije dostupna.
+      date_busy: Za ovaj datum već imate prijavu ili volonterski zadatak. Dozvoljena je samo jedna prijava po datumu.
+      already_volunteer: Već ste volontirali na ovaj datum.
+      role_rejected: Vaša prijava za ovu ulogu je već odbijena. Možete izabrati drugu ulogu.
+      position_taken: Sva mesta za ovu ulogu su već popunjena.
+      not_owner: Možete povući samo sopstvenu prijavu.
+      not_pending: Prijava je već pregledana i ne može se menjati.
+      not_rejected: Moguće je obrisati samo odbijenu prijavu.
+
   volunteers:
     edit:
       comment_placeholder: Komentar
@@ -1408,6 +1483,30 @@ sr:
         %{first_name}, zdravo!
         Zahvaljujemo vam na volontiranju u %{number}. trci S95 %{event_name}.
         Trke S95 u potpunosti zavise od volontera, i mi smo vam veoma zahvalni za pomoć.
+    volunteering_request:
+      accepted: |
+        %{first_name}, zdravo!
+
+        Imamo odlične vesti: vaša prijava za volontersku poziciju *%{volunteer_role}* na trci *%{event_name}* (%{activity_date}) je odobrena. Veoma nam je drago što ćete biti sa nama!
+
+        Hvala vam što želite da pomognete i podržite trkače. Vaše učešće čini naše trke toplijim i prijateljskijim.
+
+        Sastav tima možete pogledati u [grafiku volontiranja](%{roster_link}).
+
+        Vidimo se na trci!
+        S ljubavlju,
+        S95 tim.
+      rejected: |
+        %{first_name}, zdravo!
+
+        Nažalost, ne možemo da prihvatimo vašu prijavu za poziciju *%{volunteer_role}* na trci *%{event_name}* (%{activity_date}): mesta za ovu ulogu su već popunjena.
+
+        Izvinjavamo se što vas ovog puta nismo mogli uvrstiti u tim. Iskreno vam zahvaljujemo na želji da podržite trku — to nam mnogo znači.
+
+        Rado ćemo vas videti među volonterima na drugim pozicijama ili drugim datumima: [grafik volontiranja](%{roster_link}).
+
+        S ljubavlju,
+        S95 tim.
     badge:
       base: Sve vaše nagrade i rezultate možete pogledati [ovde](%{athlete_url}).
       rage_expiration: |

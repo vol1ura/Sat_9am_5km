@@ -1,0 +1,42 @@
+<%= render Ui::ModalComponent.new(id: 'volunteering-request-confirm', data: { confirm_form_target: 'dialog' }) do |modal| %>
+  <% modal.with_title do %>
+    <span data-confirm-form-target="title"></span>
+  <% end %>
+  <div class="space-y-4">
+    <p class="text-sm leading-relaxed text-ink-muted" data-confirm-form-target="message"></p>
+    <%= form_with url: '#', method: :post, html: { class: 'space-y-4', data: { confirm_form_target: 'form', action: 'submit->confirm-form#submit' } } do %>
+      <%= hidden_field_tag :_method, '', data: { confirm_form_target: 'method' } %>
+      <div class="space-y-1.5" data-confirm-form-target="commentField" hidden>
+        <%= label_tag :comment, t('events.volunteering.confirm.comment_label'), class: 'block text-sm font-medium text-ink' %>
+        <%= text_area_tag(
+              :comment,
+              nil,
+              id: 'volunteering-request-comment',
+              rows: 3,
+              class: 'w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
+              placeholder: t('events.volunteering.confirm.comment_placeholder'),
+              data: { confirm_form_target: 'comment' },
+            ) %>
+        <p class="text-xs text-ink-muted"><%= t('events.volunteering.confirm.comment_hint') %></p>
+      </div>
+      <div class="flex flex-wrap justify-end gap-2">
+        <%= render Ui::ButtonComponent.new(
+              variant: :secondary,
+              type: 'button',
+              label: t('events.volunteering.confirm.cancel'),
+              data: { action: 'dialog#close' },
+            ) %>
+        <span data-confirm-form-target="primaryButton">
+          <%= render Ui::ButtonComponent.new(variant: :primary, type: 'submit') do %>
+            <span data-confirm-form-target="confirmLabel"></span>
+          <% end %>
+        </span>
+        <span data-confirm-form-target="dangerButton" hidden>
+          <%= render Ui::ButtonComponent.new(variant: :danger, type: 'submit') do %>
+            <span data-confirm-form-target="confirmLabel"></span>
+          <% end %>
+        </span>
+      </div>
+    <% end %>
+  </div>
+<% end %>

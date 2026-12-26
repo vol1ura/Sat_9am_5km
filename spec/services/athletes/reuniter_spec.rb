@@ -64,6 +64,36 @@ RSpec.describe Athletes::Reuniter, type: :service do
     end
   end
 
+  context 'when reuniting athletes with volunteering requests' do
+    let(:email_user) { create(:user, :with_email) }
+    let(:telegram_user) { create(:user) }
+    let!(:email_athlete) { create(:athlete, user: email_user, parkrun_code: '111111') }
+    let!(:telegram_athlete) { create(:athlete, user: telegram_user) }
+    let(:ids) { [email_athlete.id, telegram_athlete.id] }
+    let(:collection) { Athlete.where(id: ids) }
+    let(:activity) { create(:activity, date: Date.tomorrow, published: false) }
+
+    it 'reassigns volunteering requests to the surviving athlete and skips duplicates' do
+      email_volunteering_request = create(:volunteering_request, athlete: email_athlete, activity: activity)
+      create(:volunteering_request, athlete: telegram_athlete, activity: activity)
+      telegram_volunteering_request = create(:volunteering_request, :rejected, athlete: telegram_athlete,
+                                                                               activity: activity, role: 'timer',)
+
+      expect(service).to be true
+      expect(email_athlete.reload.volunteering_requests)
+        .to contain_exactly(email_volunteering_request, telegram_volunteering_request)
+    end
+
+    it 'keeps only one active volunteering request per date across events' do
+      email_volunteering_request = create(:volunteering_request, athlete: email_athlete, activity: activity)
+      other_activity = create(:activity, date: activity.date, published: false)
+      create(:volunteering_request, athlete: telegram_athlete, activity: other_activity, role: 'timer')
+
+      expect(service).to be true
+      expect(email_athlete.reload.volunteering_requests).to contain_exactly(email_volunteering_request)
+    end
+  end
+
   context 'when reuniting athletes with two email users' do
     let(:first_user) { create(:user, :with_email) }
     let(:second_user) { create(:user, :with_email) }
