@@ -1142,6 +1142,7 @@ sr:
       total_volunteering_html: '%{count}&nbsp;volonterstvo'
       first_run: Prvi trka!
       personal_best: Liki rekord!
+      with_dog: 'Učešće sa psom'
   friendships:
     button:
       your_friend: Vaš prijatelj

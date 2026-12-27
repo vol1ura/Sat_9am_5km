@@ -11,7 +11,7 @@ ActiveAdmin.register Result do
   config.paginate = false
   config.filters = false
 
-  permit_params :total_time, :position, :athlete_id
+  permit_params :total_time, :position, :athlete_id, :with_dog
 
   index(
     download_links: [:csv],

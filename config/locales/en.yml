@@ -1088,6 +1088,7 @@ en:
       total_volunteering_html: '%{count}&nbsp;volunteering sessions'
       first_run: 'First Run!'
       personal_best: 'Personal Best!'
+      with_dog: 'Ran with a dog'
   badges:
     index:
       achievements_description: Awards for completing specific tasks. Run, volunteer, reach goals — and earn badges for your profile.

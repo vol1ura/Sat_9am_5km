@@ -1143,6 +1143,7 @@ ru:
       total_volunteering_html: 'волонтёрств&nbsp;%{count}'
       first_run: 'Первый забег!'
       personal_best: 'Личный рекорд!'
+      with_dog: 'Участие с собакой'
   badges:
     index:
       achievements_description: Награды за выполнение определённых заданий. Бегайте, волонтёрите, достигайте целей — и получайте значки в свой профиль.
