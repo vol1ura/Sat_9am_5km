@@ -1273,8 +1273,8 @@ en:
       volunteering_request_pending: Application under review
       manual_signup: Sign up via organizers
       volunteering_request_rejected: Application rejected
-      apply_confirm_title: Submit application?
-      apply_confirm_message: 'Submit an application for the "%{role}" volunteer position?'
+      apply_confirm_title: Volunteering request
+      apply_confirm_message: 'Do you want to sign up as a volunteer for the "%{role}" position %{date} at %{event}?'
       accept_confirm_title: Accept application?
       accept_confirm_message: 'You are about to accept %{name}''s application for the %{role} position. The participant will be notified, and the decision cannot be changed.'
       reject_confirm_title: Reject application?
@@ -1459,6 +1459,16 @@ en:
 
         With love,
         the S95 team.
+
+    pending_volunteering_requests: |
+      Hello %{first_name}!
+
+      New volunteer applications have appeared for *%{event_name}* (%{activity_date}). Number of applications: %{count}.
+
+      [Open applications](%{admin_link})
+
+      With love,
+      the S95 team.
     badge:
       base: All your badges and results can be viewed [here](%{athlete_url}).
       rage_expiration: |

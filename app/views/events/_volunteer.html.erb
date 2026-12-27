@@ -97,7 +97,12 @@
             confirm_form_url_param: volunteering_requests_path(activity_id: activity.id, role: role),
             confirm_form_method_param: 'post',
             confirm_form_title_param: t('.apply_confirm_title'),
-            confirm_form_message_param: t('.apply_confirm_message', role: human_volunteer_role(role)),
+            confirm_form_message_param: t(
+              '.apply_confirm_message',
+              role: human_volunteer_role(role),
+              date: l(activity.date, format: :long),
+              event: activity.event_name,
+            ),
             confirm_form_comment_param: true,
             confirm_form_confirm_label_param: t('.apply'),
           },

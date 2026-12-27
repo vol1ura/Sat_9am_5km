@@ -1339,8 +1339,8 @@ sr:
       volunteering_request_pending: Prijava na pregledu
       manual_signup: Prijava preko organizatora
       volunteering_request_rejected: Prijava odbijena
-      apply_confirm_title: Poslati prijavu?
-      apply_confirm_message: 'Poslati prijavu za volontersku poziciju "%{role}"?'
+      apply_confirm_title: Prijava za volontiranje
+      apply_confirm_message: 'Želite li da se prijavite kao volonter na poziciju "%{role}" %{date} na lokaciji %{event}?'
       accept_confirm_title: Prihvatiti prijavu?
       accept_confirm_message: 'Upravo ćete prihvatiti prijavu %{name} za poziciju „%{role}“. Učesnik će dobiti obaveštenje, a odluka se neće moći promeniti.'
       reject_confirm_title: Odbiti prijavu?
@@ -1507,6 +1507,16 @@ sr:
 
         S ljubavlju,
         S95 tim.
+
+    pending_volunteering_requests: |
+      %{first_name}, zdravo!
+
+      Na trci *%{event_name}* (%{activity_date}) pojavile su se nove prijave za volontiranje. Broj prijava: %{count}.
+
+      [Otvori prijave](%{admin_link})
+
+      S ljubavlju,
+      S95 tim.
     badge:
       base: Sve vaše nagrade i rezultate možete pogledati [ovde](%{athlete_url}).
       rage_expiration: |

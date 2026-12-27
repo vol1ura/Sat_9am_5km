@@ -15,6 +15,14 @@ RSpec.describe 'Volunteering requests' do
     let(:marshal_volunteering_request_path) { volunteering_requests_path(activity_id: activity.id, role: 'marshal') }
     let(:other_event) { create(:event) }
     let(:other_activity) { create(:activity, event: other_event, date: activity.date, published: false) }
+    let(:apply_confirm_message) do
+      I18n.t(
+        'events.volunteer.apply_confirm_message',
+        role: marshal_label,
+        date: I18n.l(activity.date, format: :long),
+        event: event.name,
+      )
+    end
 
     it 'shows login prompt and no apply button to a guest' do
       get path
@@ -56,8 +64,9 @@ RSpec.describe 'Volunteering requests' do
       get path
 
       expect(response.body).to include volunteering_request.athlete.name
-      expect(data_param(response.parsed_body, 'data-confirm-form-message-param'))
-        .to eq I18n.t('events.volunteer.apply_confirm_message', role: marshal_label)
+      params = response.parsed_body
+      expect(data_param(params, 'data-confirm-form-title-param')).to eq I18n.t('events.volunteer.apply_confirm_title')
+      expect(data_param(params, 'data-confirm-form-message-param')).to eq apply_confirm_message
     end
 
     it 'shows withdraw action for own pending application as a danger icon link' do

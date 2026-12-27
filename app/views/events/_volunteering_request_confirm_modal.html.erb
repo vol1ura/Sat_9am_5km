@@ -3,7 +3,7 @@
     <span data-confirm-form-target="title"></span>
   <% end %>
   <div class="space-y-4">
-    <p class="text-sm leading-relaxed text-ink-muted" data-confirm-form-target="message"></p>
+    <p class="text-sm leading-relaxed text-ink" data-confirm-form-target="message"></p>
     <%= form_with url: '#', method: :post, html: { class: 'space-y-4', data: { confirm_form_target: 'form', action: 'submit->confirm-form#submit' } } do %>
       <%= hidden_field_tag :_method, '', data: { confirm_form_target: 'method' } %>
       <div class="space-y-1.5" data-confirm-form-target="commentField" hidden>

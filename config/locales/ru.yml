@@ -1332,8 +1332,8 @@ ru:
       volunteering_request_pending: На рассмотрении
       manual_signup: Запись через организаторов
       volunteering_request_rejected: Заявка отклонена
-      apply_confirm_title: Подать заявку?
-      apply_confirm_message: 'Подать заявку на волонтёрскую позицию "%{role}"?'
+      apply_confirm_title: Заявка на волонтёрство
+      apply_confirm_message: 'Вы хотите записаться волонтёром на позицию "%{role}" %{date} в локации %{event}?'
       accept_confirm_title: Принять заявку?
       accept_confirm_message: 'Вы собираетесь принять заявку %{name} на позицию «%{role}». Участник получит уведомление, и решение нельзя будет изменить.'
       reject_confirm_title: Отклонить заявку?
@@ -1518,6 +1518,16 @@ ru:
 
         С уважением,
         команда С95.
+
+    pending_volunteering_requests: |
+      %{first_name}, здравствуйте!
+
+      В забеге *%{event_name}* (%{activity_date}) появились новые заявки на волонтёрство. Количество заявок: %{count}.
+
+      [Открыть заявки](%{admin_link})
+
+      С уважением,
+      команда С95.
     badge:
       base: Все ваши награды и результаты можно посмотреть [тут](%{athlete_url}).
       rage_expiration: |
