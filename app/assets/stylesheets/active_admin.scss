@@ -318,40 +318,8 @@ body.index .table_tools .batch_actions_selector {
   }
 }
 
-body.index .scopes .table_tools_segmented_control {
-  display: flex;
-  flex-wrap: wrap;
-
-  .scope a {
-    float: none;
-    display: inline-flex;
-    align-items: center;
-    margin: 0 0 0 -1px;
-    border: 1px solid $button-primary-color;
-    border-radius: 0;
-
-    .count {
-      margin-left: 0.25em;
-    }
-
-    &:hover {
-      position: relative;
-      z-index: 1;
-    }
-
-    @media not all and (min-width: $sm-width) {
-      min-height: $space-11;
-    }
-  }
-
-  .scope:first-child a {
-    margin-left: 0;
-    border-radius: $border-radius 0 0 $border-radius;
-  }
-
-  .scope:last-child a {
-    border-radius: 0 $border-radius $border-radius 0;
-  }
+body.index .scopes .scope a {
+  margin-right: 0;
 }
 
 @media not all and (min-width: $sm-width) {
@@ -405,6 +373,21 @@ body.index .scopes .table_tools_segmented_control {
         min-height: $space-11;
         text-align: center;
       }
+    }
+  }
+
+  body.index .scopes .table_tools_segmented_control {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+
+    .scope a {
+      border: 1px solid $button-primary-color;
+      border-radius: $border-radius;
+      margin: 0;
+      min-height: $space-11;
+      display: inline-flex;
+      align-items: center;
     }
   }
 
