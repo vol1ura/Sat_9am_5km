@@ -27,7 +27,7 @@ gem 'image_processing'
 gem 'importmap-rails', '~> 1.2'
 gem 'jbuilder'
 gem 'json_translate'
-gem 'nokogiri'
+gem 'nokogiri', force_ruby_platform: true
 gem 'pg'
 gem 'pghero'
 gem 'pg_query'
