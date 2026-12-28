@@ -17,6 +17,18 @@ ActiveAdmin.register VolunteeringRequest do
   scope :rejected
   scope :all
 
+  action_item :activity, only: :index do
+    link_to 'Просмотр забега', admin_activity_path(activity.id)
+  end
+
+  action_item :results, only: :index, if: proc { can?(:update, activity) } do
+    link_to 'Редактор результатов', admin_activity_results_path(activity)
+  end
+
+  action_item :volunteers, only: :index, if: proc { can?(:update, activity) } do
+    link_to 'Редактор волонтёров', admin_activity_volunteers_path(activity)
+  end
+
   controller do
     def apply_sorting(chain)
       chain.reorder(created_at: :desc, id: :desc)
