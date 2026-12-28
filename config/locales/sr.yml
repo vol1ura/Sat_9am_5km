@@ -1296,6 +1296,12 @@ sr:
         athletes: ukupno jedinstvenih učesnika
         volunteering: ukupno volonterstva
         uniq_volunteers: ukupno jedinstvenih volontera
+    volunteering_request_confirm_modal:
+      cancel: Otkaži
+      request_comment_label: Komentar prijave
+      comment_label: Komentar
+      comment_placeholder: Opciono — na primer, željeno vreme ili iskustvo
+      comment_hint: Komentar će videti samo organizatori.
     volunteering:
       title: Grafik volontiranja | %{event} | %{date}
       description: 'Informacije o volontiranju. Tabela sa rasporedom volontiranja i potrebnim pozicijama za trku "%{event}" na %{date}.'
@@ -1308,11 +1314,6 @@ sr:
       main_page: Glavna
       role: Uloga
       volunteer: Volonter
-      confirm:
-        cancel: Otkaži
-        comment_label: Komentar
-        comment_placeholder: Opciono — na primer, željeno vreme ili iskustvo
-        comment_hint: Komentar će videti samo organizatori.
       viewer_status:
         staff_pending:
           one: 'Trenutno postoji %{count} prijava za volontiranje — možete je prihvatiti ili odbiti.'

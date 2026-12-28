@@ -1232,6 +1232,12 @@ en:
         athletes: total unique participants
         volunteering: total volunteering sessions
         uniq_volunteers: total unique volunteers
+    volunteering_request_confirm_modal:
+      cancel: Cancel
+      request_comment_label: Application comment
+      comment_label: Comment
+      comment_placeholder: Optional — e.g. preferred time or relevant experience
+      comment_hint: Only organizers can see this comment.
     volunteering:
       title: Volunteering Schedule | %{event} | %{date}
       description: 'Volunteering information. Table with volunteering schedule and required positions for "%{event}" run on %{date}.'
@@ -1244,11 +1250,6 @@ en:
       main_page: Main Page
       role: Role
       volunteer: Volunteer
-      confirm:
-        cancel: Cancel
-        comment_label: Comment
-        comment_placeholder: Optional — e.g. preferred time or relevant experience
-        comment_hint: Only organizers can see this comment.
       viewer_status:
         staff_pending:
           one: 'There is %{count} volunteer application right now — you can accept or reject it.'

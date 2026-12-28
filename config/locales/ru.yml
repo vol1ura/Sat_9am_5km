@@ -1289,6 +1289,12 @@ ru:
         athletes: всего уникальных участников
         volunteering: всего волонтёрств
         uniq_volunteers: всего уникальных волонтёров
+    volunteering_request_confirm_modal:
+      cancel: Отмена
+      request_comment_label: Комментарий к заявке
+      comment_label: Комментарий
+      comment_placeholder: 'Необязательно — например, удобное время или опыт'
+      comment_hint: Комментарий увидят только организаторы.
     volunteering:
       title: График волонтёрств | %{event} | %{date}
       description: 'Информация о волонтёрстве. Таблица с графиком волонтёрств и обязательными позициями для забега "%{event}" на %{date}.'
@@ -1301,11 +1307,6 @@ ru:
       main_page: Главная
       role: Роль
       volunteer: Волонтёр
-      confirm:
-        cancel: Отмена
-        comment_label: Комментарий
-        comment_placeholder: 'Необязательно — например, удобное время или опыт'
-        comment_hint: Комментарий увидят только организаторы.
       viewer_status:
         staff_pending:
           one: 'Сейчас есть %{count} заявка на волонтёрство — вы можете её одобрить или отклонить.'
