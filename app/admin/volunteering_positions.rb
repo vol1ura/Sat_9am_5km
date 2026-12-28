@@ -13,12 +13,22 @@ ActiveAdmin.register VolunteeringPosition do
   breadcrumb do
     [
       link_to('главная', admin_root_path),
-      link_to(event.name, admin_event_path(event)),
+      link_to_if(can?(:read, event), event.name, admin_event_path(event)),
       link_to('волонтёрские позиции', admin_event_volunteering_positions_path(event)),
     ]
   end
 
   controller do
+    def index
+      authorize! :read, VolunteeringPosition.new(event: parent)
+      super
+    end
+
+    def new
+      authorize! :create, VolunteeringPosition.new(event: parent)
+      super
+    end
+
     def update
       update!(notice: t('.successful')) { collection_path }
     end

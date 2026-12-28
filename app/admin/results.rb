@@ -197,7 +197,7 @@ ActiveAdmin.register Result do
     end
   end
 
-  action_item :activity, only: :index do
+  action_item :activity, only: :index, if: proc { can?(:read, activity) } do
     link_to 'Просмотр забега', admin_activity_path(activity.id)
   end
 

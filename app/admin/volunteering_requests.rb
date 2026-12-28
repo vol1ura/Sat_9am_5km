@@ -17,32 +17,19 @@ ActiveAdmin.register VolunteeringRequest do
   scope :rejected
   scope :all
 
-  action_item :activity, only: :index do
+  action_item :activity, only: :index, if: proc { can?(:read, activity) } do
     link_to 'Просмотр забега', admin_activity_path(activity.id)
   end
 
-  action_item :results, only: :index, if: proc { can?(:update, activity) } do
+  action_item :results, only: :index, if: proc { can?(:read, Result.new(activity:)) } do
     link_to 'Редактор результатов', admin_activity_results_path(activity)
   end
 
-  action_item :volunteers, only: :index, if: proc { can?(:update, activity) } do
+  action_item :volunteers, only: :index, if: proc { can?(:read, Volunteer.new(activity:)) } do
     link_to 'Редактор волонтёров', admin_activity_volunteers_path(activity)
   end
 
   controller do
-    def apply_sorting(chain)
-      chain.reorder(created_at: :desc, id: :desc)
-    end
-
-    def scoped_collection
-      if current_user.admin?
-        end_of_association_chain
-      else
-        event_ids = current_user.permissions.where(subject_class: 'Volunteer').select(:event_id).distinct
-        end_of_association_chain.joins(:activity).where(activity: { event_id: event_ids })
-      end
-    end
-
     def destroy
       authorize! :manage, resource
       VolunteeringRequests::DeleteRejected.call resource
@@ -83,6 +70,8 @@ ActiveAdmin.register VolunteeringRequest do
     column :created_at
     column :reviewed_at
     actions(name: :actions, defaults: false) do |volunteering_request|
+      next unless can?(:manage, volunteering_request)
+
       name = volunteering_request.athlete.name
       if volunteering_request.pending?
         item(

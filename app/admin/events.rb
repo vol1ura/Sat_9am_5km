@@ -75,7 +75,9 @@ ActiveAdmin.register Event do
   sidebar 'Настройки', only: %i[show edit] do
     ul do
       li link_to 'Контакты', admin_event_contacts_path(resource)
-      li link_to 'Волонтёры', admin_event_volunteering_positions_path(resource)
+      if can?(:read, VolunteeringPosition.new(event: resource))
+        li link_to 'Волонтёры', admin_event_volunteering_positions_path(resource)
+      end
     end
   end
 

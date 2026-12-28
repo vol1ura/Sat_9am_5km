@@ -14,15 +14,6 @@ ActiveAdmin.register Volunteer do
   config.paginate = false
 
   controller do
-    def scoped_collection
-      if current_user.admin?
-        end_of_association_chain
-      else
-        event_ids = current_user.permissions.where(subject_class: 'Volunteer').select(:event_id).distinct
-        end_of_association_chain.joins(:activity).where(activity: { event_id: event_ids })
-      end
-    end
-
     def update
       update!(notice: t('.successful', volunteer_name: resource.name)) { collection_path }
     end
@@ -50,7 +41,7 @@ ActiveAdmin.register Volunteer do
 
   form partial: 'form'
 
-  action_item :activity, only: :index do
+  action_item :activity, only: :index, if: proc { can?(:read, activity) } do
     link_to 'Просмотр забега', admin_activity_path(activity.id)
   end
 
@@ -68,11 +59,6 @@ ActiveAdmin.register Volunteer do
   action_item(
     :volunteering_positions,
     only: :index,
-    if: proc do
-      current_user.admin? ||
-        current_user
-          .permissions
-          .exists?(event_id: activity.event_id, subject_class: 'VolunteeringPosition', action: %w[manage update])
-    end,
+    if: proc { can?(:read, VolunteeringPosition.new(event: activity.event)) },
   ) { link_to 'Настройка позиций', admin_event_volunteering_positions_path(activity.event) }
 end

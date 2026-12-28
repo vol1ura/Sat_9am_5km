@@ -63,22 +63,11 @@ RSpec.describe '/admin/activities/:activity_id/volunteering_requests' do
   end
 
   it 'shows the application comment' do
-    volunteering_request = create(:volunteering_request, activity: activity, role: 'marshal',
-                                                         comment: 'Удобно после 9 утра',)
+    volunteering_request =
+      create(:volunteering_request, activity: activity, role: 'marshal', comment: 'Удобно после 9 утра')
 
     get admin_activity_volunteering_requests_url(activity)
     expect(response.body).to include volunteering_request.comment
-  end
-
-  it 'sorts volunteering requests by submission date even when another order is requested' do
-    older_volunteering_request = create(:volunteering_request, activity: activity, role: 'marshal',
-                                                               created_at: 2.days.ago, updated_at: 2.days.ago,)
-    newer_volunteering_request = create(:volunteering_request, activity: activity, role: 'timer',
-                                                               created_at: 1.day.ago, updated_at: 1.day.ago,)
-
-    get admin_activity_volunteering_requests_url(activity), params: { order: 'created_at_asc' }
-    body = response.body
-    expect(body.index(newer_volunteering_request.athlete.name)).to be < body.index(older_volunteering_request.athlete.name)
   end
 
   it 'redirects a user without permissions' do

@@ -58,11 +58,13 @@ ActiveAdmin.register Activity do
     flash[:error] = t '.bad_files'
   end
 
-  action_item :results, only: %i[show edit], priority: 1, if: proc { resource.token.nil? && can?(:update, resource) } do
+  action_item :results, only: %i[show edit], priority: 1, if: proc {
+    resource.token.nil? && can?(:read, Result.new(activity: resource))
+  } do
     link_to 'Редактор результатов', admin_activity_results_path(resource)
   end
 
-  action_item :volunteers, only: %i[show edit], priority: 2, if: proc { can?(:update, resource) } do
+  action_item :volunteers, only: %i[show edit], priority: 2, if: proc { can?(:read, Volunteer.new(activity: resource)) } do
     link_to 'Редактор волонтёров', admin_activity_volunteers_path(resource)
   end
 

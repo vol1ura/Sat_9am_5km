@@ -75,6 +75,7 @@ RSpec.describe '/admin/activities' do
     before do
       create(:permission, user: user, action: 'update', subject_class: 'Activity', event: event)
       create(:permission, user: user, action: 'manage', subject_class: 'Result', event: event)
+      create(:permission, user: user, action: 'manage', subject_class: 'Volunteer', event: event)
     end
 
     it 'renders a successful response' do
