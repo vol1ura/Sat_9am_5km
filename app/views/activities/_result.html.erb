@@ -35,6 +35,9 @@
         )
       %>
     <% end %>
+    <% if result.with_dog %>
+      <%= tag.i class: 'fa-solid fa-paw text-brand', title: t('.with_dog'), aria: { hidden: true } %>
+    <% end %>
     <%= result.time_string %>
   </td>
   <td class="cell-num"><%= human_result_pace result.total_time %></td>
