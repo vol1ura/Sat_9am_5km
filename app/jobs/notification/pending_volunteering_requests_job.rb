@@ -22,24 +22,21 @@ module Notification
     private
 
     def notify_managers(activity, pending_count)
-      recipients(activity).find_each do |user|
+      manager_athlete_ids = activity.volunteers.where(role: ::Volunteer::MANAGER_ROLES).select(:athlete_id)
+
+      ::User.joins(:athlete).where(athletes: { id: manager_athlete_ids }).includes(:permissions).find_each do |user|
+        next unless can_manage_volunteering?(activity, user)
+
         Notification::PendingVolunteeringRequests.call activity, user, pending_count
       end
     end
 
-    def recipients(activity)
-      manager_athlete_ids = activity.volunteers.where(role: ::Volunteer::MANAGER_ROLES).select(:athlete_id)
-      ::User
-        .joins(:permissions, :athlete)
-        .where(
-          permissions: {
-            subject_class: 'Volunteer',
-            action: 'manage',
-            event_id: activity.event_id,
-          },
-          athletes: { id: manager_athlete_ids },
-        )
-        .distinct
+    def can_manage_volunteering?(activity, user)
+      return true if user.admin?
+
+      user.permissions.any? do |permission|
+        permission.subject_class == 'Volunteer' && permission.action == 'manage' && permission.event_id == activity.event_id
+      end
     end
   end
 end
