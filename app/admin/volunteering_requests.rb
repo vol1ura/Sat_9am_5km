@@ -5,7 +5,7 @@ ActiveAdmin.register VolunteeringRequest do
 
   actions :index, :destroy
 
-  includes :athlete
+  includes :athlete, :reviewed_by
 
   config.batch_actions = false
   config.filters = false
@@ -68,6 +68,7 @@ ActiveAdmin.register VolunteeringRequest do
       removed ? "#{status} (волонтёр удалён)" : status
     end
     column :created_at
+    column :reviewed_by
     column :reviewed_at
     actions(name: :actions, defaults: false) do |volunteering_request|
       next unless can?(:manage, volunteering_request)

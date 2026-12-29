@@ -191,6 +191,7 @@ ru:
         role: роль
         comment: комментарий
         status: статус
+        reviewed_by: рассмотрел
         reviewed_at: решение
         created_at: подана
         actions: действия

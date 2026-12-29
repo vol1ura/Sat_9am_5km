@@ -183,6 +183,7 @@ en:
         role: role
         comment: comment
         status: status
+        reviewed_by: reviewed by
         reviewed_at: decision
         created_at: submitted
         actions: actions

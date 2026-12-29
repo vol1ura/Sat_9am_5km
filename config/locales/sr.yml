@@ -193,6 +193,7 @@ sr:
         role: uloga
         comment: komentar
         status: status
+        reviewed_by: pregledao
         reviewed_at: odluka
         created_at: podneta
         actions: akcije
