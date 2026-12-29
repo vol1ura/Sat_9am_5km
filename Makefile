@@ -31,7 +31,7 @@ yarn:
 	docker compose run --rm -T web yarn install --frozen-lockfile
 
 build:
-	docker compose run --rm web bundle lock
+	docker compose run --rm --build web bundle lock
 	docker compose build web
 	docker images --filter "dangling=true" -q | xargs docker rmi > /dev/null 2>&1 || echo "\nThere were images tagged as <none> in use"
 

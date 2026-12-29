@@ -26,6 +26,30 @@ Create `deploy/.env` file:
 cp ./deploy/.env.example ./deploy/.env
 ```
 
+The development web container runs as `app` (UID/GID `1000:1000` by default).
+On native Linux with rootful Docker, if your checkout has different IDs, set
+them **before** the first build and keep them the same when running Compose:
+
+```sh
+export S95_UID="$(id -u)" S95_GID="$(id -g)"
+```
+
+When upgrading from the old root container, repair any root-owned generated
+files that the app needs to write. A root-owned `log/development.log` can
+prevent Rails from booting. For example, on native Linux:
+
+```sh
+sudo chown "$(id -u):$(id -g)" log/development.log
+```
+
+Only fix files that need it. Check `tmp`, `storage`, and `app/assets/builds`
+if a write still fails. Use `make yarn` to populate the shared
+`node_modules` volume. If you later change UID/GID, recreate only that JS
+cache volume, not the PostgreSQL or Redis volumes.
+
+Keep deployment SSH keys outside the checkout and deploy from the host or CI.
+The checkout is mounted into the container, even without a separate SSH mount.
+
 To build project install `Docker` and execute
 ```shell
 make build
