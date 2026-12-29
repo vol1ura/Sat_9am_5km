@@ -28,14 +28,16 @@ module Notification
     end
 
     def recipients(activity)
+      manager_athlete_ids = activity.volunteers.where(role: ::Volunteer::MANAGER_ROLES).select(:athlete_id)
       ::User
-        .joins(:permissions)
+        .joins(:permissions, :athlete)
         .where(
           permissions: {
             subject_class: 'Volunteer',
             action: 'manage',
             event_id: activity.event_id,
           },
+          athletes: { id: manager_athlete_ids },
         )
         .distinct
     end
