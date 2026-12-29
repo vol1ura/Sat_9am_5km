@@ -2,10 +2,10 @@
 document.addEventListener('DOMContentLoaded', () => {
   const language = document.documentElement.lang.split('-')[0];
   const labels = {
-    ru: ['Меню', 'Фильтры', 'Подсказки', 'Закрыть фильтры'],
-    en: ['Menu', 'Filters', 'Help', 'Close filters'],
-    sr: ['Meni', 'Filteri', 'Pomoć', 'Zatvori filtere'],
-  }[language] || ['Menu', 'Filters', 'Help', 'Close filters'];
+    ru: ['Меню', 'Фильтры', 'Подсказки', 'Закрыть фильтры', 'Закрыть'],
+    en: ['Menu', 'Filters', 'Help', 'Close filters', 'Close'],
+    sr: ['Meni', 'Filteri', 'Pomoć', 'Zatvori filtere', 'Zatvori'],
+  }[language] || ['Menu', 'Filters', 'Help', 'Close filters', 'Close'];
 
   function bind(panel, parent, label, openClass, closeLabel) {
     const button = document.createElement('button');
@@ -72,26 +72,22 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const sidebar = document.getElementById('sidebar');
-  if (sidebar) {
-    if (document.body.classList.contains('index')) {
-      sidebar.classList.add('collapsible-sidebar');
-      if (sidebar.querySelector('form.filter_form')) {
-        const titleActions = document.getElementById('titlebar_right');
-        let actions = titleActions.querySelector('.action_items');
-        if (!actions) {
-          actions = document.createElement('div');
-          actions.className = 'action_items';
-          titleActions.append(actions);
-        }
-        sidebar.classList.add('filter-drawer');
-        const item = document.createElement('span');
-        item.className = 'action_item';
-        actions.append(item);
-        bind(sidebar, item, labels[1], 'sidebar_open', labels[3]);
-      } else {
-        bind(sidebar, sidebar, labels[2], 'sidebar_open');
-      }
+  if (sidebar && document.body.classList.contains('index')) {
+    sidebar.classList.add('collapsible-sidebar', 'filter-drawer');
+    const titleActions = document.getElementById('titlebar_right');
+    let actions = titleActions.querySelector('.action_items');
+    if (!actions) {
+      actions = document.createElement('div');
+      actions.className = 'action_items';
+      titleActions.append(actions);
     }
+    const item = document.createElement('span');
+    item.className = 'action_item';
+    actions.append(item);
+    const isFilterPanel = sidebar.querySelector('form.filter_form, #search_status_sidebar_section');
+    const label = isFilterPanel ? labels[1] : labels[2];
+    const closeLabel = isFilterPanel ? labels[3] : labels[4];
+    bind(sidebar, item, label, 'sidebar_open', closeLabel);
   }
 
   // Chromium can focus Quill on a blank-area tap without moving the caret from the previous field.
