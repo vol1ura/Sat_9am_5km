@@ -241,6 +241,18 @@ body.index table.index_table .resource_selection_cell {
   display: table-cell;
 }
 
+body.index table.index_table thead th.sortable {
+  a {
+    width: auto;
+    padding-right: 4px;
+  }
+
+  &:after {
+    position: static;
+    transform: none;
+  }
+}
+
 body.index table.index_table .col-selectable input[type="checkbox"] {
   -webkit-appearance: auto !important;
   appearance: auto;
