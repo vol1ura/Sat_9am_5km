@@ -949,6 +949,8 @@ en:
       show_club_html: 'View club statistics %{link}'
       total_results: total runs
       total_volunteering: total volunteering
+      results_streak: consecutive runs
+      volunteering_streak: consecutive volunteering
       total_trophies: total badges
       total_events: visited events
       personal_best: S95 personal best (PB)

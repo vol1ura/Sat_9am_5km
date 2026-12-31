@@ -51,11 +51,29 @@
   </div>
 </section>
 
-<section class="mb-8 grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-4">
+<%
+  extra_stats = [
+    { label: t('.results_streak'), value: @results_streak },
+    { label: t('.volunteering_streak'), value: @volunteering_streak },
+    { label: t('.friends'), value: @friends_count },
+    { label: t('.followers'), value: @followers_count },
+  ].each { |v| v[:enabled] = v[:value].positive? }
+  if extra_stats.count { |stat| stat[:enabled] }.odd?
+    extra_stats.find { |stat| !stat[:enabled] }[:enabled] = true
+  end
+  visible_extra_stats = extra_stats.select { |stat| stat[:enabled] }
+  stats_grid_class = {
+    2 => 'sm:grid-cols-2',
+    4 => 'sm:grid-cols-4',
+    6 => 'sm:grid-cols-3 xl:grid-cols-6',
+  }[2 + visible_extra_stats.size]
+%>
+<section class="mb-8 grid min-w-0 grid-cols-2 gap-3 <%= stats_grid_class %>">
   <%= render Ui::StatComponent.new(label: t('.total_results'), value: @total_results, highlight: @total_results.positive? && @recent_results.first.date.to_date >= recent_since) %>
   <%= render Ui::StatComponent.new(label: t('.total_volunteering'), value: @total_vol) %>
-  <%= render Ui::StatComponent.new(label: t('.friends'), value: @friends_count) %>
-  <%= render Ui::StatComponent.new(label: t('.followers'), value: @followers_count) %>
+  <% visible_extra_stats.each do |stat| %>
+    <%= render Ui::StatComponent.new(label: stat[:label], value: stat[:value]) %>
+  <% end %>
 </section>
 
 <%= turbo_frame_tag 'athlete_tab', class: 'block min-w-0' do %>

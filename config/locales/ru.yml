@@ -1004,6 +1004,8 @@ ru:
       show_club_html: 'Посмотреть статистику клуба %{link}'
       total_results: всего пробежек
       total_volunteering: всего волонтёрств
+      results_streak: забегов подряд
+      volunteering_streak: волонтёрств подряд
       total_trophies: всего наград
       total_events: посетил локаций
       personal_best: личный рекорд С95 (ЛР)

@@ -1003,6 +1003,8 @@ sr:
       show_club_html: 'Prikaži statistike kluba %{link}'
       total_results: ukupno trčanja
       total_volunteering: ukupno volontiranja
+      results_streak: trčanja zaredom
+      volunteering_streak: volontiranja zaredom
       total_trophies: ukupno trofeja
       total_events: posetio lokacije
       personal_best: lični rekord S95 (LR)

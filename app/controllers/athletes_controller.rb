@@ -79,6 +79,8 @@ class AthletesController < ApplicationController
   def load_profile_nav
     @total_results = published_results.count
     @total_vol = @athlete.volunteering.count
+    @results_streak = @athlete.stats.dig('results', 'current_streak') || 0
+    @volunteering_streak = @athlete.stats.dig('volunteers', 'current_streak') || 0
     @friends_count = @athlete.friendships.count
     @followers_count = @athlete.followers.count
     @has_friends_tab = @friends_count.positive? || @followers_count.positive?
