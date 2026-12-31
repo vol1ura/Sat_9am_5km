@@ -1476,6 +1476,19 @@ sr:
         S95 tim.
       not_yet: još nije
       no_value: nema
+    jubilee_reminder:
+      result: |
+        Zdravo, %{first_name}!
+
+        Sutra možete istrčati svoju jubilarnu %{threshold}. trku u sistemu S95. Vaš trenutni broj trka: %{count}.
+        Dođite na svoju domaću trku: [%{event_name}](%{event_url}).
+        Proslavite ovaj jubilej sa prijateljima! Čeka vas nova jubilarna značka: [%{badge_name}](%{badge_url}).
+      volunteer: |
+        Zdravo, %{first_name}!
+
+        Sutra možete obaviti svoje jubilarno %{threshold}. volontiranje u sistemu S95. Vaš trenutni broj volontiranja: %{count}.
+        Dođite na svoju domaću trku: [%{event_name}](%{event_url}).
+        Proslavite ovaj jubilej sa prijateljima! Čeka vas nova jubilarna značka: [%{badge_name}](%{badge_url}).
     after_activity:
       base: Možete pogledati konačni protokol na [našem sajtu](%{activity_url}). Svi vaši rezultati i statistika su dostupni na [linku](%{athlete_url}).
       result: |

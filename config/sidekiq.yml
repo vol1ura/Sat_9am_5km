@@ -32,6 +32,11 @@
       class: "Notification::BeforeActivityJob"
       queue: low
       description: Set notification jobs for volunteers before activity
+    jubilee_reminders:
+      cron: "0 10 * * FRI"
+      class: "Notification::JubileeReminderJob"
+      queue: low
+      description: Notify athletes about upcoming jubilee runs and volunteering
     auto_create_activities:
       cron: "0 1 * * SAT"
       class: AutoCreateActivitiesJob

@@ -11,13 +11,11 @@ module API
       private
 
       def authorize_request
-        expected = Rails.application.credentials.dig(:cup, :api_key).to_s
-        return render(json: { error: 'Service misconfigured' }, status: :service_unavailable) if expected.blank?
+        expected_key = Rails.application.credentials.dig(:cup, :api_key).to_s
+        return render(json: { error: 'Service misconfigured' }, status: :service_unavailable) if expected_key.blank?
 
-        supplied = request.headers['Authorization'].to_s.delete_prefix('Bearer ').strip
-        return if supplied.bytesize == expected.bytesize && ActiveSupport::SecurityUtils.secure_compare(supplied, expected)
-
-        render json: { error: 'Unauthorized' }, status: :unauthorized
+        supplied_key = request.headers['Authorization'].to_s.delete_prefix('Bearer ').strip
+        render json: { error: 'Unauthorized' }, status: :unauthorized unless supplied_key == expected_key
       end
     end
   end
