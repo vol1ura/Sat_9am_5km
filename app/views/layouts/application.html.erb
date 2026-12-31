@@ -4,7 +4,7 @@
   <body class="flex min-h-screen flex-col">
     <div data-controller="sheet search-overlay" class="flex min-h-screen min-w-0 flex-1 flex-col">
       <%= render 'navbars/top_bar' %>
-      <% if message = alert || notice %>
+      <% if (message = alert || notice) %>
         <div class="px-4 pt-4">
           <%= render Ui::FlashComponent.new(message: message, type: alert ? :alert : :notice) %>
         </div>

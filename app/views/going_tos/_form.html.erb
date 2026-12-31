@@ -8,7 +8,7 @@
     <%= render Ui::ButtonComponent.new(
           variant: :secondary,
           type: 'submit',
-          label: t('.going', date: next_saturday_date)
+          label: t('.going', date: next_saturday_date),
         ) %>
   <% end %>
 <% elsif going_to_event_id == @event.id %>
@@ -18,7 +18,7 @@
           variant: :secondary,
           type: 'submit',
           class: 'text-danger hover:bg-danger-subtle',
-          label: t('.cancel', date: next_saturday_date)
+          label: t('.cancel', date: next_saturday_date),
         ) %>
   <% end %>
   <p class="py-3 font-light text-ink-muted"><%= t '.reset_going_to' %></p>

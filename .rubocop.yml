@@ -32,6 +32,9 @@ Metrics/BlockLength:
     - lib/tasks/**/*
     - spec/**/*
     - db/**/*
+Metrics/BlockNesting:
+  Exclude:
+    - app/views/**/*
 
 # STYLE
 Style/Documentation:
@@ -61,7 +64,11 @@ Style/FetchEnvVar:
 Style/RedundantParentheses:
   Exclude:
     - app/views/**/*.erb
+Style/MultilineBlockChain:
+  Exclude:
+    - app/views/**/*.erb
 
+# NAMING
 Naming/VariableNumber:
   CheckSymbols: false
 
