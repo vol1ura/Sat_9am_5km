@@ -1437,12 +1437,18 @@ en:
         Tomorrow you can reach your milestone of %{threshold} runs in the S95 system. Your current number of runs: %{count}.
         Come to your home event: [%{event_name}](%{event_url}).
         Celebrate this milestone with your friends! A new milestone badge awaits you: [%{badge_name}](%{badge_url}).
+
+        Best regards,
+        S95 team
       volunteer: |
         Hello %{first_name}!
 
         Tomorrow you can reach your milestone of %{threshold} volunteering sessions in the S95 system. Your current number of volunteering sessions: %{count}.
         Come to your home event: [%{event_name}](%{event_url}).
         Celebrate this milestone with your friends! A new milestone badge awaits you: [%{badge_name}](%{badge_url}).
+
+        Best regards,
+        S95 team
     after_activity:
       base: You can view the final protocol on [our website](%{activity_url}). All your results and statistics are available at [this link](%{athlete_url}).
       result: |
