@@ -41,6 +41,12 @@ class Rack::Attack
     req.ip if req.path == '/api/mobile/auth/session' && req.post?
   end
 
+  blocklist('form-posts-without-session') do |req|
+    !Rails.env.test? && req.post? &&
+      %w[/pages/submit_feedback /user].include?(req.path) &&
+      req.cookies[Rails.application.config.session_options[:key]].blank?
+  end
+
   blocklist('scrapers') do |req|
     next false unless req.path.match?(%r{\A/(activities|athletes)/\d+})
 

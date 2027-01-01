@@ -23,7 +23,8 @@ Rollbar.configure do |config|
   # 'ignore' will cause the exception to not be reported at all.
   config.exception_level_filters.merge!(
     'ActiveRecord::RecordNotFound' => 'ignore',
-    'ActionController::RoutingError' => 'ignore'
+    'ActionController::RoutingError' => 'ignore',
+    'ActionController::InvalidAuthenticityToken' => 'ignore',
   )
   #
   # You can also specify a callable, which will be called with the exception instance.
