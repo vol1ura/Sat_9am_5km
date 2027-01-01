@@ -13,7 +13,8 @@ class TeamMember < ApplicationRecord
   validates :rank, numericality: { greater_than_or_equal_to: 1, only_integer: true }
   validates :photo, attached: true,
                     content_type: %i[jpg png webp],
-                    size: { less_than: 1.megabyte }
+                    size: { less_than: 1.megabyte },
+                    if: -> { new_record? || attachment_changes.key?('photo') }
 
   translates :role
 

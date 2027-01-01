@@ -30,16 +30,19 @@ class Event < ApplicationRecord
 
   validates :route_map,
             content_type: :json,
-            size: { less_than: 100.kilobytes }
+            size: { less_than: 100.kilobytes },
+            if: -> { attachment_changes.key?('route_map') }
 
   validates :summer_image,
             content_type: %i[png jpeg webp],
             dimension: { width: { min: 2800 }, height: { min: 1060 } },
-            size: { between: (150.kilobytes)..(5.megabytes) }
+            size: { between: (150.kilobytes)..(5.megabytes) },
+            if: -> { attachment_changes.key?('summer_image') }
   validates :winter_image,
             content_type: %i[png jpeg webp],
             dimension: { width: { min: 2800 }, height: { min: 1060 } },
-            size: { between: (150.kilobytes)..(5.megabytes) }
+            size: { between: (150.kilobytes)..(5.megabytes) },
+            if: -> { attachment_changes.key?('winter_image') }
 
   validates :name, :code_name, :town, :place, :place_description, :description, presence: true
   validates :code_name, uniqueness: true, format: { with: /\A[a-z_]+\z/ }

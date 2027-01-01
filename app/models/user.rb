@@ -35,7 +35,8 @@ class User < ApplicationRecord
   validates :image,
             content_type: %i[png jpeg webp],
             dimension: { min: 200..200 },
-            size: { less_than: 10.megabytes }
+            size: { less_than: 10.megabytes },
+            if: -> { attachment_changes.key?('image') }
   validate :promotions_must_be_available, if: :will_save_change_to_promotions?
 
   enum :role, { super_admin: 0, admin: 1 }, validate: { allow_nil: true }

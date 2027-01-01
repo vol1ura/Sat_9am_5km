@@ -6,5 +6,8 @@ class Newsletter < ApplicationRecord
   end
 
   validates :body, presence: true
-  validates :picture, content_type: %i[png jpeg webp], size: { less_than: 2.megabytes }
+  validates :picture,
+            content_type: %i[png jpeg webp],
+            size: { less_than: 2.megabytes },
+            if: -> { attachment_changes.key?('picture') }
 end
