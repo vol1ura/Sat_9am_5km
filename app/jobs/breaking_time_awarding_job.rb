@@ -31,7 +31,7 @@ class BreakingTimeAwardingJob < ApplicationJob
     end
   end
 
-  # rubocop:disable Metrics/MethodLength
+  # rubocop:disable-next Metrics/MethodLength
   def award_badges(badges, activity_id:, gender:)
     badges.each do |badge|
       time_threshold = badge.info['sec']
@@ -55,7 +55,6 @@ class BreakingTimeAwardingJob < ApplicationJob
         end
     end
   end
-  # rubocop:enable Metrics/MethodLength
 
   def results_dataset(activity_id: nil)
     ds = Result.published.where(activity: { date: EXPIRATION_PERIOD.ago.. })

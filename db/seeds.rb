@@ -55,7 +55,7 @@ end
 
 default_badge_image = Rails.root.join('spec/fixtures/files/default.png')
 
-# rubocop:disable Layout/LineLength
+# rubocop:disable-next Layout/LineLength
 [
   { id: 1, name: { ru: 'SPORT-MARAFON FEST 2022' }, conditions: { ru: 'Участие в фан-ране на фестивале Спорт-Марафон в качестве бегуна или волонтёра.' }, kind: :funrun, info: {}, received_date: Date.new(2022, 6, 4), image: 'badges/sm_fest.png' },
   { id: 2, name: { ru: 'Забег Маяков' }, conditions: { ru: 'Для получения бейджика нужно быть волонтёром или совершить пробежку в Кузьминках. Важным условием получения является в наличие в экипировки элемента из коллекции "Маяк" GRI: майка, футболка, шорты, рукава или даже зимняя шапка с помпоном.' }, kind: :funrun, info: {}, received_date: Date.new(2022, 8, 6), image: 'badges/pharos_gri_2022.png' },
@@ -122,4 +122,3 @@ default_badge_image = Rails.root.join('spec/fixtures/files/default.png')
 
   badge.save!
 end
-# rubocop:enable Layout/LineLength

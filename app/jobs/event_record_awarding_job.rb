@@ -41,7 +41,7 @@ class EventRecordAwardingJob < ApplicationJob
     end
   end
 
-  # rubocop:disable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
+  # rubocop:disable-next Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
   def upsert_record_trophies(badge, event_id, record_results, existing_trophies)
     record_results.each do |result|
       trophy = existing_trophies.find { |t| t.athlete_id == result.athlete_id }
@@ -54,5 +54,4 @@ class EventRecordAwardingJob < ApplicationJob
       trophy.save!
     end
   end
-  # rubocop:enable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 end
