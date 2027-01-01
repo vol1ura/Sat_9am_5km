@@ -105,3 +105,18 @@
       class: "Notification::PendingVolunteeringRequestsJob"
       queue: low
       description: Notify event managers about pending volunteering requests
+    invite_newbies:
+      cron: "0 10 * * FRI"
+      class: "Notification::InviteNewbiesJob"
+      queue: low
+      description: Notify new runners from the previous week
+    doubled_results:
+      cron: "0 12 * * SUN"
+      class: "Notification::DoubledResultsJob"
+      queue: low
+      description: Notify admins about athletes with doubled results
+    incorrect_activities:
+      cron: "0 12 * * SUN"
+      class: "Notification::IncorrectActivitiesJob"
+      queue: low
+      description: Notify admins and protocol responsible users about incorrect published activities

@@ -41,6 +41,20 @@ RSpec.describe Activity do
     end
   end
 
+  describe '#doubled_results' do
+    let(:athlete) { create(:athlete) }
+
+    it 'returns results of athletes with published results on the same day' do
+      date = Date.new(2027, 1, 1)
+      published_activity = create(:activity, date: date, published: true)
+      create(:result, activity: published_activity, athlete: athlete)
+      activity = create(:activity, date: date, published: false)
+      create(:result, activity:, athlete:)
+
+      expect(activity.doubled_results.pluck(:athlete_id)).to eq [athlete.id]
+    end
+  end
+
   describe '#correct?' do
     let(:activity) { create(:activity) }
 

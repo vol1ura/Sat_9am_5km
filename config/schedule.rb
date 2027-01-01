@@ -14,19 +14,10 @@ set :chronic_options, hours24: true
 #
 # Learn more: http://github.com/javan/whenever
 
-every :friday, at: '10' do
-  rake 'notification:invite_newbies'
-end
-
 every :sunday, at: '5' do
   rake 'processing:parkzhrun'
 end
 
 every :sunday, at: '5:30' do
   rake 'sitemap:create'
-end
-
-every :sunday, at: '12', sequential: true do
-  rake 'notification:doubled_results'
-  rake 'notification:incorrect_activities'
 end
