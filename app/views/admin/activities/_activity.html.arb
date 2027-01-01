@@ -45,7 +45,7 @@ panel 'Протокол' do
       end
     end
     column('домашний') { |r| r.athlete&.event&.name }
-    column('зарег.') { |r| r.athlete&.user_id.present? }
+    column('зарег.') { |r| r.athlete&.user_id&.present? }
   end
 end
 

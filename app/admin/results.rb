@@ -174,7 +174,7 @@ ActiveAdmin.register Result do
 
   member_action :reset_athlete, method: :put, if: proc { can? :update, Result } do
     authorize! :update, resource
-    resource.update!(athlete_id: nil)
+    resource.update! athlete_id: nil, personal_best: false, first_run: false
   rescue ActiveRecord::ActiveRecordError
     render js: "alert('#{t 'active_admin.results.reset_athlete_failed'}')"
   end
