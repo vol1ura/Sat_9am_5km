@@ -14,14 +14,6 @@ set :chronic_options, hours24: true
 #
 # Learn more: http://github.com/javan/whenever
 
-every 5.minutes do
-  rake 'pghero:capture_query_stats'
-end
-
-every :friday, at: '1' do
-  rake 'pghero:clean_query_stats'
-end
-
 every :friday, at: '10' do
   rake 'notification:invite_newbies'
 end

@@ -336,8 +336,6 @@ GEM
     pg_search (2.4.0)
       activerecord (>= 8.0)
       activesupport (>= 8.0)
-    pghero (4.1.0)
-      activerecord (>= 7.2)
     phonelib (0.11.2)
     platform_agent (1.0.1)
       activesupport (>= 5.2.0)
@@ -641,7 +639,6 @@ DEPENDENCIES
   pg
   pg_query
   pg_search
-  pghero
   phonelib
   puma
   rack-attack

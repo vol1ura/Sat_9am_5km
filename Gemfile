@@ -29,7 +29,6 @@ gem 'jbuilder'
 gem 'json_translate'
 gem 'nokogiri', force_ruby_platform: true # remove force_ruby_platform key after upgrade Ubuntu to 22.04+ (glibc 2.35)
 gem 'pg'
-gem 'pghero'
 gem 'pg_query'
 gem 'pg_search'
 gem 'phonelib'

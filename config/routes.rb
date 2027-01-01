@@ -163,7 +163,6 @@ Rails.application.routes.draw do
   authenticate :user, ->(user) { user.super_admin? } do
     mount Sidekiq::Web => 'sidekiq'
     mount RailsPerformance::Engine => 'app_performance'
-    mount PgHero::Engine => 'pg_stats'
     mount ActiveStorageDashboard::Engine => 'storage'
   end
 end
